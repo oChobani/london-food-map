@@ -4,26 +4,29 @@ name: Live TikTok food
 on:
   schedule: [{cron: '3-59/5 * * * *'}]
   workflow_dispatch:
+    inputs: {passes: {description: How many looks at TikTok, about one a minute, default: '4'}}
 permissions: {contents: write}
 concurrency: {group: live, cancel-in-progress: false}
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: {ref: live, path: live-data}
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: |
+      - env: {PASSES: "${{ inputs.passes || '4' }}"}
+        run: |
+          case $PASSES in [1-9]|1[0-5]) ;; *) PASSES=4;; esac
           export CHROME=$(which google-chrome) OUT=$PWD/live-data
           cd live-data; git config user.name london-food-bot; git config user.email london-food-bot@users.noreply.github.com; cd ..
           ok=0
-          for i in 1 2 3 4; do
+          for i in $(seq 1 $PASSES); do
             start=$(date +%s)
             if timeout 100 node claude/scrape.mjs --rotate; then ok=1; fi
             ( cd live-data; git add -A; git diff --cached --quiet || { git commit -q --amend -m "Live list"; git push -qf origin HEAD:live; } )
-            [ $i = 4 ] || sleep $(( start + 60 > $(date +%s) ? start + 60 - $(date +%s) : 1 ))
+            [ $i = $PASSES ] || sleep $(( start + 60 > $(date +%s) ? start + 60 - $(date +%s) : 1 ))
           done
           [ $ok = 1 ]

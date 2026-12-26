@@ -55,7 +55,12 @@ for(const v of byHeat){if(v.n<2000)continue;
  else{const c=clues(v).find(c=>c.kind==='name');const n=c&&c.q.trim(),k=n&&plain(n);if(k&&/[A-Z ]/.test(n)&&!spots.has(k)&&!out.some(o=>plain(o.place.name)===k)){spots.add(k);named.push({...v,spot:n})}}}
 const slim=v=>({id:v.id,creator:v.u,name:v.nick,caption:v.d.slice(0,500),views:v.n,likes:v.l,comments:v.c,posted:new Date(v.t*1e3).toISOString(),url:`https://www.tiktok.com/@${v.u}/video/${v.id}`});
 const videos=[...out.slice(0,40),...named.slice(0,10)].sort((a,b)=>heat(b)-heat(a)).map(v=>({...slim(v),halal:/halal/i.test(v.d)&&!/not halal|non[- ]halal/i.test(v.d),place:v.place||null,...(v.spot?{spot:v.spot}:{})}));
+/* brand new: a spot we had not seen before, or a well-known one that is suddenly taking off, from a video under 10 days old. these become alerts. */
+pool.first??={};const fresh=[],old=new Set([...PLACES,...KNOWN].map(p=>plain(p.name)));
+for(const v of videos){const name=v.place?.name||v.spot,k=plain(name);if(!k)continue;pool.first[k]??=Math.round(now);const days=(now-Date.parse(v.posted)/1e3)/86400,speed=v.views/Math.max(days,.5);
+ if(days<10&&v.views>=8000&&(!old.has(k)||speed>50000))fresh.push({key:k,name,kind:/dessert|cake|cookie|gelato|ice cream|croissant|tiramisu|chocolate|donut|doughnut|waffle|pancake|crumble/i.test(v.caption)?'dessert':/caf[eé]|coffee|matcha|latte|bakery/i.test(v.caption)?'cafe':'food',first:new Date(pool.first[k]*1e3).toISOString(),posted:v.posted,views:v.views,halal:v.halal,address:v.place?.address||null,caption:v.caption.slice(0,300),url:v.url})}
+fresh.sort((a,b)=>b.first.localeCompare(a.first)||b.views-a.views);
 pool.turn++;save('lookup-cache.json',cache);if(rotate)save('pool.json',pool);
 if(videos.length<3){console.log('Only',videos.length,'videos, keeping the old list');process.exit(rotate?0:1)}
-save('live.json',{updated:new Date().toISOString(),videos,picks:Object.fromEntries(Object.entries(pool.picks).map(([k,v])=>[k,slim(v)]))});
-console.log(videos.length,'videos,',videos.filter(v=>v.place).length,'on the map,',Object.keys(pool.picks).length,'famous spots with a video,',asked,'lookups');
+save('live.json',{updated:new Date().toISOString(),videos,fresh,picks:Object.fromEntries(Object.entries(pool.picks).map(([k,v])=>[k,slim(v)]))});
+console.log(fresh.length,'new trends,',videos.length,'videos,',videos.filter(v=>v.place).length,'on the map,',Object.keys(pool.picks).length,'famous spots with a video,',asked,'lookups');
