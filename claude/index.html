@@ -154,16 +154,21 @@ h1,h2,h3,p{margin:0}
 .week .now td{font-weight:800}
 .addr{font-size:15px;margin-top:10px;color:var(--soft)}
 
+#side{display:contents}
+.ask{display:grid;gap:10px}.ask textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:16px;color:inherit;resize:vertical}.ask textarea:focus{outline:0;border-color:var(--ink)}
+.ask button{height:50px;border-radius:16px;background:var(--rasp);color:#fff;font-weight:800;text-align:center}
 #toast{position:fixed;z-index:60;left:50%;bottom:calc(152px + var(--sab));transform:translate(-50%,16px);background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;width:max-content;max-width:min(78vw,380px);font-size:15px;opacity:0;pointer-events:none;transition:.25s}
 #toast.up{opacity:1;transform:translate(-50%,0)}
 
 @media(min-width:900px){
  #map{left:400px}
- #top{width:400px;right:auto;background:var(--pist);padding-top:14px}
+ /* the whole left side scrolls as one */
+ #side{display:block;position:fixed;z-index:20;left:0;top:0;bottom:0;width:400px;overflow-y:auto;overscroll-behavior:contain;background:var(--pale)}
+ #top{position:static;width:auto;background:var(--pist);padding-top:14px}
  .bar{margin:0 8px;box-shadow:none;padding-bottom:4px}.bar h1{font-size:32px;padding-bottom:12px}
  .chips{flex-wrap:wrap;padding:10px 16px 14px}.chip{box-shadow:none;height:36px;padding:0 12px;font-size:14px}
  #when{margin:0 16px 14px;box-shadow:none}
- #list{width:400px;right:auto;top:var(--toph,250px);height:auto;transform:none;border-radius:0;box-shadow:none;touch-action:auto}
+ #list{position:static;height:auto;transform:none;border-radius:0;box-shadow:none;touch-action:auto}#rows{overflow:visible;flex:none}
  .grab{cursor:default;padding-top:14px}.grab i{display:none}
  .fabs{bottom:30px;right:20px}
  #place.small{bottom:auto}
@@ -178,6 +183,7 @@ h1,h2,h3,p{margin:0}
 <body>
 <div id="map" aria-label="Map of London with viral food places"></div>
 
+<div id="side">
 <div id="top">
  <div class="bar">
   <h1>London's viral eats</h1>
@@ -203,6 +209,7 @@ h1,h2,h3,p{margin:0}
  <div class="sort" id="sort"><button data-s="viral" aria-pressed="true">Most viral</button><button data-s="near" aria-pressed="false">Nearest</button><button data-s="cheap" aria-pressed="false">Cheapest</button></div>
  <ul id="rows"></ul>
 </section>
+</div>
 
 <section id="place" role="dialog" aria-label="Place details" tabindex="-1"></section>
 <div id="toast" role="status"></div>
@@ -402,7 +409,7 @@ function chips(){
  mk(S.when?`${dayName(S.when.d,{weekday:'short'})} ${clock(S.when.m)}`:'Pick a time',0,()=>{$('when').hidden=!$('when').hidden;chips();size()},!$('when').hidden);
  mk(S.when?'Open then':'Open now',S.open,()=>{S.open=!S.open;draw();if(S.open&&S.fam)toast('Famous spots are hidden here, because their holiday hours are not checked.')});mk('Halal',S.halal,()=>{S.halal=!S.halal;draw();if(S.halal)toast('Halal labels come from the TikToks, Google or the chain. Please ask at the place too.')});
  for(let i=1;i<5;i++)mk('£'.repeat(i),S.price===i,()=>{S.price=S.price===i?0:i;draw()});
- KINDS.forEach((k,i)=>mk(k[1]+' '+k[0],S.kind===i,()=>{S.kind=S.kind===i?-1:i;draw()}));mk('Saved'+(S.kept.size?' '+S.kept.size:''),S.saved,()=>{S.saved=!S.saved;draw()});c.scrollLeft=x}
+ KINDS.forEach((k,i)=>mk(k[1]+' '+k[0],S.kind===i,()=>{S.kind=S.kind===i?-1:i;draw()}));mk('Saved'+(S.kept.size?' '+S.kept.size:''),S.saved,()=>{S.saved=!S.saved;draw()});mk('💡 Request a feature',false,askPanel);c.scrollLeft=x}
 function drawWhen(){
  const n=londonNow(),w=S.when||{d:DAYS.includes(n.d)?n.d:D0,m:Math.max(480,Math.min(1470,n.m))},b=$('days');b.replaceChildren();
  for(const d of DAYS){const k=el('button','',dayName(d,{weekday:'short'}));k.append(el('b','',+d.slice(8)));k.disabled=d<n.d;k.style.opacity=d<n.d?.4:1;k.setAttribute('aria-pressed',w.d===d);k.onclick=()=>{S.when={d,m:+$('wr').value};draw()};b.append(k)}
@@ -458,6 +465,14 @@ function famPanel(box,c,t,keep,x){
  add(b,go,top,tip);if(c.tiktok?.caption)add(b,add(el('div'),el('h3','','Caption'),el('p','say',c.tiktok.caption)));add(box,add(el('div','ph'),t,keep,x),b);requestAnimationFrame(()=>box.classList.add('up'));if(!wide.matches)lower();
  if(map){const z=Math.max(map.getZoom(),15),q=map.project([c.lat,c.lng],z);if(wide.matches)q.x+=220;else q.y+=innerHeight*(c.tiktok?.41:.17);map.flyTo(map.unproject(q,z),z,{duration:.6})}
  drawPins();drawFamous();document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r.dataset.id===c.id));history.replaceState(null,'','#'+c.id);box.focus({preventScroll:true})}
+/* requests become issues on the project's GitHub page. nothing is sent until the visitor presses submit there. */
+function askPanel(){
+ S.sel=null;document.body.classList.add('placed');const box=$('place');box.className='small';box.replaceChildren();box.setAttribute('aria-label','Request a feature');
+ const x=el('button');x.setAttribute('aria-label','Close');x.append(icon('<path d="M5 5l14 14M19 5 5 19"/>'));x.onclick=shut;
+ const f=el('form','ask'),t=el('textarea'),b=el('button','','Continue on GitHub');t.placeholder='What should this map do?';t.maxLength=1500;t.required=true;t.setAttribute('aria-label','Your idea');b.type='submit';
+ f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return;window.open('https://github.com/'+REPO+'/issues/new?title='+encodeURIComponent('Request: '+v.split('\n')[0].slice(0,70))+'&body='+encodeURIComponent(v),'_blank','noopener');shut()};
+ add(f,t,b,el('p','addr','You need a free GitHub account to send it. Requests are public.'));
+ add(box,add(el('div','ph'),el('h2','','Request a feature'),el('span'),x),add(el('div','pb'),f));requestAnimationFrame(()=>box.classList.add('up'));if(!wide.matches)lower()}
 function playIn(v,p){
  v.replaceChildren('Loading the TikTok');const f=el('iframe');f.title='TikTok video about '+p.name;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
  f.src=p.tiktok.player+'?autoplay=1&loop=1&rel=0&music_info=0&description=0';v.append(f)}

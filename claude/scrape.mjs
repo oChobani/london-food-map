@@ -52,7 +52,7 @@ const heat=v=>v.n/Math.max((now-v.t)/86400,.5),byHeat=Object.values(pool.vids).s
 for(const v of byHeat){if(v.n<2000)continue;
  if(v.place===undefined||(!v.place&&now-(v.tried||0)>86400*2)){if(asked<(rotate?10:40)){v.place=await place(v);v.tried=now}}
  if(v.place){const k=v.place.lat.toFixed(3)+v.place.lng.toFixed(3),o=used.get(k);if(o===undefined){used.set(k,out.length);out.push(v)}else if(v.s>out[o].s+1)out[o]=v}
- else{const c=clues(v).find(c=>c.kind==='name');const n=c&&c.q.trim(),k=n&&plain(n);if(k&&!spots.has(k)&&!out.some(o=>plain(o.place.name)===k)){spots.add(k);named.push({...v,spot:n})}}}
+ else{const c=clues(v).find(c=>c.kind==='name');const n=c&&c.q.trim(),k=n&&plain(n);if(k&&/[A-Z ]/.test(n)&&!spots.has(k)&&!out.some(o=>plain(o.place.name)===k)){spots.add(k);named.push({...v,spot:n})}}}
 const slim=v=>({id:v.id,creator:v.u,name:v.nick,caption:v.d.slice(0,500),views:v.n,likes:v.l,comments:v.c,posted:new Date(v.t*1e3).toISOString(),url:`https://www.tiktok.com/@${v.u}/video/${v.id}`});
 const videos=[...out.slice(0,40),...named.slice(0,10)].sort((a,b)=>heat(b)-heat(a)).map(v=>({...slim(v),halal:/halal/i.test(v.d)&&!/not halal|non[- ]halal/i.test(v.d),place:v.place||null,...(v.spot?{spot:v.spot}:{})}));
 pool.turn++;save('lookup-cache.json',cache);if(rotate)save('pool.json',pool);
