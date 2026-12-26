@@ -211,6 +211,7 @@
   }
 
   /* ---------- Live location dot ---------- */
+  .me-anchor{z-index:30} /* above every pin (pins are 1–2, active 20) */
   .me-dot{
     position:relative;width:16px;height:16px;border-radius:50%;
     background:var(--blue);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);
@@ -622,26 +623,41 @@
     return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
-  var HALAL_LABEL = { yes: 'Halal', part: 'Partly halal', no: 'Not halal', check: 'Check halal' };
+  var HALAL_LABEL = { yes: 'Halal', part: 'Partly halal', no: 'Not listed as halal', check: 'Check halal' };
+
+  // Shared filters — the list and the map both use these, so they never disagree.
+  function filterViral() {
+    var q = norm(state.query);
+    return PLACES.filter(function (p) {
+      if (q && norm(p.name + ' ' + p.area + ' ' + p.kind + ' ' + (p.peopleSay || '')).indexOf(q) === -1) return false;
+      if (state.openOnly && p._status.open !== true) return false;
+      if (state.halalOnly && !p.halal) return false;
+      return true;
+    });
+  }
+
+  function filterChains() {
+    var q = norm(state.query);
+    return CHAINS.filter(function (c) {
+      if (state.chainSel && c.chain !== state.chainSel) return false;
+      if (q && norm(c.chain + ' ' + (c.branch || '') + ' ' + (c.kind || '') + ' ' + (c.address || '') + ' ' + (c.halalNote || '')).indexOf(q) === -1) return false;
+      if (state.halalOnly && c.halal !== 'yes') return false; // only "yes" chains pass the halal filter
+      return true;
+    });
+  }
+
+  // Picking one chain hides the viral places until the picker goes back to "all"
+  function viralVisible() {
+    return state.showViral && !state.chainSel;
+  }
 
   function visibleSpots() {
-    var q = norm(state.query);
     var items = [];
-    if (state.showViral) {
-      PLACES.forEach(function (p) {
-        if (q && norm(p.name + ' ' + p.area + ' ' + p.kind + ' ' + (p.peopleSay || '')).indexOf(q) === -1) return;
-        if (state.openOnly && p._status.open !== true) return;
-        if (state.halalOnly && !p.halal) return;
-        items.push({ type: 'viral', p: p });
-      });
+    if (viralVisible()) {
+      filterViral().forEach(function (p) { items.push({ type: 'viral', p: p }); });
     }
     if (state.showChains) {
-      CHAINS.forEach(function (c) {
-        if (state.chainSel && c.chain !== state.chainSel) return;
-        if (q && norm(c.chain + ' ' + (c.branch || '') + ' ' + (c.kind || '') + ' ' + (c.address || '') + ' ' + (c.halalNote || '')).indexOf(q) === -1) return;
-        if (state.halalOnly && c.halal !== 'yes') return; // only "yes" chains pass the halal filter
-        items.push({ type: 'chain', c: c });
-      });
+      filterChains().forEach(function (c) { items.push({ type: 'chain', c: c }); });
     }
     items.sort(function (a, b) {
       if (state.userLL) {
@@ -969,7 +985,8 @@
     document.body.classList.remove('list-open');
 
     if (map) {
-      var off = window.innerWidth < 900 ? [0, Math.round(window.innerHeight * 0.22)] : [0, 0];
+      // negative offset on phones: the bottom sheet would cover the pin otherwise
+      var off = window.innerWidth < 900 ? [0, -Math.round(window.innerHeight * 0.22)] : [0, 0];
       map.flyTo({ center: [c.lng, c.lat], zoom: Math.max(map.getZoom(), 15.5), offset: off, duration: 900 });
     }
   }
@@ -994,7 +1011,8 @@
     document.body.classList.remove('list-open');
 
     if (map && fly !== false) {
-      var off = window.innerWidth < 900 ? [0, Math.round(window.innerHeight * 0.22)] : [0, 0];
+      // negative offset on phones: the bottom sheet would cover the pin otherwise
+      var off = window.innerWidth < 900 ? [0, -Math.round(window.innerHeight * 0.22)] : [0, 0];
       map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 14.5), offset: off, duration: 900 });
     }
   }
@@ -1014,18 +1032,20 @@
 
   /* ---------- controls ---------- */
 
-  $('#search').addEventListener('input', function () { state.query = this.value; renderList(); });
+  $('#search').addEventListener('input', function () { state.query = this.value; renderList(); renderPins(); });
   $('#chipOpen').addEventListener('click', function () {
     state.openOnly = !state.openOnly;
     this.classList.toggle('on', state.openOnly);
     this.setAttribute('aria-pressed', String(state.openOnly));
     renderList();
+    renderPins();
   });
   $('#chipHalal').addEventListener('click', function () {
     state.halalOnly = !state.halalOnly;
     this.classList.toggle('on', state.halalOnly);
     this.setAttribute('aria-pressed', String(state.halalOnly));
     renderList();
+    renderPins();
   });
   $('#sortSel').addEventListener('change', function () { state.sort = this.value; renderList(); });
 
@@ -1046,8 +1066,17 @@
   });
   $('#chainSel').addEventListener('change', function () {
     state.chainSel = this.value;
+    if (state.chainSel) {
+      // picking a chain implies the chains layer should be on
+      state.showChains = true;
+      var chip = $('#chipChains');
+      chip.classList.add('on');
+      chip.setAttribute('aria-pressed', 'true');
+    }
     renderList();
     renderPins();
+    // zoom to that chain's branches — unless the live location is on
+    if (state.chainSel && !state.userLL) fitChain(state.chainSel);
   });
   (function initChainSelect() {
     var sel = $('#chainSel');
@@ -1091,7 +1120,7 @@
     if (!map) return;
     var b = new maplibregl.LngLatBounds();
     var any = false;
-    if (state.showViral) {
+    if (viralVisible()) {
       PLACES.forEach(function (p) { b.extend([p.lng, p.lat]); any = true; });
     }
     if (state.showChains) {
@@ -1101,6 +1130,19 @@
       });
     }
     if (any) map.fitBounds(b, { padding: 70, maxZoom: 15, duration: 800 });
+  }
+
+  // Fit the map to every branch of one named chain
+  function fitChain(chainName) {
+    if (!map) return;
+    var b = new maplibregl.LngLatBounds();
+    var n = 0;
+    CHAINS.forEach(function (c) {
+      if (c.chain !== chainName) return;
+      b.extend([c.lng, c.lat]);
+      n++;
+    });
+    if (n) map.fitBounds(b, { padding: 60, maxZoom: 14, duration: 800 });
   }
 
   $('#fitBtn').addEventListener('click', showLondon);
@@ -1205,6 +1247,13 @@
     clusterMarkers.push(marker);
   }
 
+  function isGroupSelected(g) {
+    for (var i = 0; i < g.entries.length; i++) {
+      if (g.entries[i].ref.id === state.selectedId) return true;
+    }
+    return false;
+  }
+
   function renderPins() {
     if (!map) return;
     clusterMarkers.forEach(function (m) { m.remove(); });
@@ -1213,10 +1262,11 @@
 
     var group = map.getZoom() <= CLUSTER_MAX_ZOOM;
 
-    // viral spots: always drawn, most viral first so headline spots claim their own pin
+    // viral spots: the same filter as the list; hidden while one chain is picked.
+    // Most viral first, so headline spots claim their own pin before clustering.
     var vEntries = [];
-    if (state.showViral) {
-      PLACES.slice().sort(function (a, b) { return (b.tiktok.views || 0) - (a.tiktok.views || 0); })
+    if (viralVisible()) {
+      filterViral().slice().sort(function (a, b) { return (b.tiktok.views || 0) - (a.tiktok.views || 0); })
         .forEach(function (p) { vEntries.push({ lat: p.lat, lng: p.lng, ref: p }); });
     }
     clusterEntries(vEntries, group ? CLUSTER_PX : 0).forEach(function (g) {
@@ -1227,24 +1277,31 @@
       } else {
         anchor = makeClusterPin(g.entries.map(function (en) { return en.ref; }));
       }
+      if (isGroupSelected(g)) anchor.classList.add('active');
       addMarker(anchor, g.entries);
     });
 
-    // chain branches: only those inside a 20%-padded viewport box, so panning stays smooth.
-    // MapLibre's LngLatBounds has no pad() — work the padded box out by hand.
-    if (state.showChains && CHAINS.length) {
-      var bb = map.getBounds();
-      var padLng = (bb.getEast() - bb.getWest()) * 0.2;
-      var padLat = (bb.getNorth() - bb.getSouth()) * 0.2;
-      var w = bb.getWest() - padLng, e = bb.getEast() + padLng;
-      var s = bb.getSouth() - padLat, n = bb.getNorth() + padLat;
+    // chain branches: the same filter as the list
+    if (state.showChains) {
+      var chains = filterChains();
       var cEntries = [];
-      CHAINS.forEach(function (c) {
-        if (state.chainSel && c.chain !== state.chainSel) return;
-        if (c.lng >= w && c.lng <= e && c.lat >= s && c.lat <= n) {
-          cEntries.push({ lat: c.lat, lng: c.lng, ref: c });
-        }
-      });
+      if (state.chainSel) {
+        // one chain picked: draw all of its branches (a single chain is small enough)
+        chains.forEach(function (c) { cEntries.push({ lat: c.lat, lng: c.lng, ref: c }); });
+      } else {
+        // only those inside a 20%-padded viewport box, so panning stays smooth.
+        // MapLibre's LngLatBounds has no pad() — work the padded box out by hand.
+        var bb = map.getBounds();
+        var padLng = (bb.getEast() - bb.getWest()) * 0.2;
+        var padLat = (bb.getNorth() - bb.getSouth()) * 0.2;
+        var w = bb.getWest() - padLng, e = bb.getEast() + padLng;
+        var s = bb.getSouth() - padLat, n = bb.getNorth() + padLat;
+        chains.forEach(function (c) {
+          if (c.lng >= w && c.lng <= e && c.lat >= s && c.lat <= n) {
+            cEntries.push({ lat: c.lat, lng: c.lng, ref: c });
+          }
+        });
+      }
       clusterEntries(cEntries, group ? CHAIN_CLUSTER_PX : 0).forEach(function (g) {
         var anchor;
         if (g.entries.length === 1) {
@@ -1253,12 +1310,9 @@
         } else {
           anchor = makeChainClusterPin(g.entries);
         }
+        if (isGroupSelected(g)) anchor.classList.add('active');
         addMarker(anchor, g.entries, 'center');
       });
-    }
-
-    if (state.selectedId && pinIndex[state.selectedId]) {
-      pinIndex[state.selectedId].classList.add('active');
     }
   }
 
