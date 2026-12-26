@@ -16,6 +16,8 @@ async function visit(urls,{match,wait=9000,scrolls=2}={}){
    subs.push(on);await cmd('Network.enable',{},q);await cmd('Page.enable',{},q);await cmd('Page.navigate',{url},q);await sleep(wait);
    for(let i=0;i<scrolls;i++){await cmd('Runtime.evaluate',{expression:'scrollTo(0,document.body.scrollHeight)'},q);await sleep(2000)}
    const v=await cmd('Runtime.evaluate',{returnByValue:true,expression:`({t:document.title,c:!!document.querySelector('.captcha-verify-container,#captcha-verify-container,[class*="captcha_verify"]')})`},q);
+   /* what each video card on the page says, and TikTok's own description of its picture */
+   const k=await cmd('Runtime.evaluate',{returnByValue:true,expression:`[...document.querySelectorAll('a[href*="/video/"]')].map(a=>{let c=a;while(c.parentElement&&c.parentElement.querySelectorAll('a[href*="/video/"]').length<2)c=c.parentElement;const m=a.href.match(/@([\\w.]+)\\/video\\/(\\d+)/);return m&&{id:m[2],creator:m[1],alt:(a.querySelector('img')?.alt||'').slice(0,600),text:c.innerText.slice(0,900)}}).filter(Boolean)`},q);r.cards=k.result.value||[];
    r.title=v.result.value?.t;r.blocked=!!v.result.value?.c;await Promise.all(jobs);subs.splice(subs.indexOf(on),1);await cmd('Target.closeTarget',{targetId});out.push(r)}
   s.close();return out
  }finally{p.kill();await new Promise(r=>setTimeout(r,500));try{rmSync(dir,{recursive:true,force:true})}catch{}}}
