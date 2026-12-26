@@ -13,7 +13,7 @@ const plain=s=>s.toLowerCase().normalize('NFKD').replace(/&/g,' and ').replace(/
 const FOOD=/food|eat|restaurant|burger|chicken|dessert|cafe|coffee|bakery|pizza|pasta|noodle|hotpot|malatang|steak|wings|brunch|sushi|ramen|kebab|wrap|sandwich|curry|biryani|cake|cookie|gelato|ice cream|croissant|tiramisu|chocolate|menu|grill|market|chips|donut|halal|bbq|taco|dumpling|matcha|breakfast|lunch|dinner/i,LONDON=/london|\b(E|N|NW|SE|SW|W|EC|WC)\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/i;
 let got=0;
 for(const p of pages){const L=p.blocked?[]:p.json.flatMap(j=>j.data?.videoList||[]),alt=new Map((p.cards||[]).map(c=>[c.id,c.alt.replace(/^[\d.,KM]+ Likes?, .*?TikTok video from .*?\(@[\w.]+\): ?/s,'')]));got+=L.length;console.log(p.url.slice(D.length),p.blocked?'BLOCKED':'ok',L.length);
- const good=L.filter(v=>/^\d{15,21}$/.test(v.id)&&/^[\w.]{1,40}$/.test(v.author?.uniqueId||'')&&!v.isAd).map(v=>({id:v.id,u:v.author.uniqueId,nick:String(v.author.nickname||v.author.uniqueId).slice(0,60),d:String(v.d||'').slice(0,900),t:+v.createTime,n:+v.stats?.playCount||0,l:+v.stats?.diggCount||0,c:+v.stats?.commentCount||0,tags:(v.textExtra||[]).map(x=>x.userUniqueId).filter(Boolean),alt:alt.get(v.id)||''})).map(v=>({...v,s:showcase(v.d,v.alt)}));
+ const good=L.filter(v=>/^\d{15,21}$/.test(v.id)&&/^[\w.]{1,40}$/.test(v.author?.uniqueId||'')&&!v.isAd).map(v=>({id:v.id,u:v.author.uniqueId,nick:String(v.author.nickname||v.author.uniqueId).slice(0,60),d:String(v.desc||'').slice(0,900),t:+v.createTime,n:+v.stats?.playCount||0,l:+v.stats?.diggCount||0,c:+v.stats?.commentCount||0,tags:(v.textExtra||[]).map(x=>x.userUniqueId).filter(Boolean),alt:alt.get(v.id)||''})).map(v=>({...v,s:showcase(v.d,v.alt)}));
  /* a well-known place: its own best video that names it and shows it */
  if(p.url===spotUrl){const c=good.filter(v=>v.s>=4&&about(spot.name,v.d,v.alt,v.u)).sort((a,b)=>b.s+Math.log10(b.n+1)*1.5-a.s-Math.log10(a.n+1)*1.5)[0];if(c)pool.picks[spot.key]=c}
  for(const v of good)if((now-v.t)/86400<45&&!have.has(v.id)&&LONDON.test(v.d)&&FOOD.test(v.d)&&v.s>=3)pool.vids[v.id]={...pool.vids[v.id],...v}}
@@ -48,11 +48,11 @@ async function place(v){const many=/(?:^|\s)\d{1,2}[.)]\s[^\n]+[\s\S]*\d{1,2}[.)
   if(!h)continue;const parts=h.d.split(', '),name=FT.test(h.t)&&h.n?h.n:null,address=[...new Set(parts.filter(p=>p!==h.n))].filter(p=>!/Greater London|England|United Kingdom|City of|Borough/.test(p));const st=/^\d/.test(address[0])?address[0]+' '+address[1]:address[0],post=parts.find(p=>PC.test(p))||'';
   const A=`${st}, London${post?' '+post:''}`;return{name:name||st,address:A,lat:h.lat,lng:h.lng,maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((name?name+' ':'')+A)}}return null}
 /* newest and fastest-growing first, one video per place: the one that shows it best */
-const heat=v=>v.n/Math.max((now-v.t)/86400,.5),byHeat=Object.values(pool.vids).sort((a,b)=>heat(b)-heat(a)),out=[],named=[],used=new Map();
-for(const v of byHeat){
+const heat=v=>v.n/Math.max((now-v.t)/86400,.5),byHeat=Object.values(pool.vids).sort((a,b)=>heat(b)-heat(a)),out=[],named=[],used=new Map(),spots=new Set();
+for(const v of byHeat){if(v.n<2000)continue;
  if(v.place===undefined||(!v.place&&now-(v.tried||0)>86400*2)){if(asked<(rotate?10:40)){v.place=await place(v);v.tried=now}}
  if(v.place){const k=v.place.lat.toFixed(3)+v.place.lng.toFixed(3),o=used.get(k);if(o===undefined){used.set(k,out.length);out.push(v)}else if(v.s>out[o].s+1)out[o]=v}
- else{const c=clues(v).find(c=>c.kind==='name');if(c)named.push({...v,spot:c.q})}}
+ else{const c=clues(v).find(c=>c.kind==='name');const n=c&&c.q.trim(),k=n&&plain(n);if(k&&!spots.has(k)&&!out.some(o=>plain(o.place.name)===k)){spots.add(k);named.push({...v,spot:n})}}}
 const slim=v=>({id:v.id,creator:v.u,name:v.nick,caption:v.d.slice(0,500),views:v.n,likes:v.l,comments:v.c,posted:new Date(v.t*1e3).toISOString(),url:`https://www.tiktok.com/@${v.u}/video/${v.id}`});
 const videos=[...out.slice(0,40),...named.slice(0,10)].sort((a,b)=>heat(b)-heat(a)).map(v=>({...slim(v),halal:/halal/i.test(v.d)&&!/not halal|non[- ]halal/i.test(v.d),place:v.place||null,...(v.spot?{spot:v.spot}:{})}));
 pool.turn++;save('lookup-cache.json',cache);if(rotate)save('pool.json',pool);
