@@ -2,7 +2,7 @@ name: Live TikTok food
 # Looks at TikTok about once a minute, a couple of pages at a time, and saves what it finds on the "live" branch.
 # GitHub starts scheduled jobs every 5 minutes at most, and sometimes late, so each run does several passes.
 on:
-  schedule: [{cron: '*/5 * * * *'}]
+  schedule: [{cron: '3-59/5 * * * *'}]
   workflow_dispatch:
 permissions: {contents: write}
 concurrency: {group: live, cancel-in-progress: false}
