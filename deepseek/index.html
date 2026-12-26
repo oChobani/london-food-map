@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1613">
+<title>Viral Bites LDN — TikTok’s most-viral London food spots, mapped</title>
+<meta name="description" content="39 TikTok-famous food spots in London, pinned on a map with their videos, top comments, Google price index, opening hours and live location.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C20 6 11 15 11 26c0 14 18 28 20 30a2 2 0 0 0 3 0c2-2 20-16 20-30C54 15 45 6 32 6Z' fill='%23FE2C55'/%3E%3Ccircle cx='32' cy='25' r='9' fill='%23FFF8EE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';">
+<style>
+/* ------------------------------------------------------------------ */
+/*  Tokens                                                             */
+/* ------------------------------------------------------------------ */
+:root {
+  --paper: #FAF5EB;
+  --paper-2: #F1E9DB;
+  --card: #FFFDF8;
+  --ink: #1A1613;
+  --ink-2: #4C443C;
+  --muted: #7A6F63;
+  --line: #E3D9C9;
+  --red: #FE2C55;
+  --red-ink: #B32043;
+  --teal: #25F4EE;
+  --yellow: #FFD23F;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body.detail-open { overflow: hidden; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+:focus-visible { outline: 3px solid rgba(254, 44, 85, .55); outline-offset: 2px; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(254, 44, 85, .65); }
+  70% { box-shadow: 0 0 0 6px rgba(254, 44, 85, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(254, 44, 85, 0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes youPulse {
+  0% { transform: scale(.55); opacity: .9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes halo {
+  0% { box-shadow: 0 0 0 0 rgba(254, 44, 85, .65); opacity: 1; }
+  100% { box-shadow: 0 0 0 16px rgba(254, 44, 85, 0); opacity: .5; }
+}
+@keyframes dropPin {
+  0%, 100% { transform: rotate(-45deg) translate(0, 0); }
+  50% { transform: rotate(-45deg) translate(5px, -5px); }
+}
+
+/* Food-group colours (shared by pins, cards and the detail video panel) */
+.g-mains { --c: #E8452F; --soft: #FCE5E0; --deep: #8E1F12; }
+.g-grill { --c: #F09A1E; --soft: #FCEDD6; --deep: #8A4D06; }
+.g-sweet { --c: #E0457B; --soft: #FBE0EA; --deep: #831B43; }
+.g-sea   { --c: #12A594; --soft: #DCF2EE; --deep: #075B51; }
+
+.ico { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; flex: none; line-height: 0; }
+.ico svg { width: 100%; height: 100%; display: block; }
+
+/* ------------------------------------------------------------------ */
+/*  App frame (laptop: sidebar + map, phone: stacked with sticky map)  */
+/* ------------------------------------------------------------------ */
+.app {
+  display: grid;
+  grid-template-columns: clamp(390px, 34vw, 448px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand map"
+    "nowbar map"
+    "finder map"
+    "listbar map"
+    "list map"
+    "credit map";
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Brand header                                                       */
+/* ------------------------------------------------------------------ */
+.brand {
+  grid-area: brand;
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 18px 11px;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+}
+.brand__mark {
+  flex: none; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--ink); display: grid; place-items: center;
+  transform: rotate(-4deg);
+  box-shadow: 3px 3px 0 var(--red), 0 7px 14px rgba(40, 26, 12, .2);
+}
+.brand__mark svg { width: 30px; height: 30px; display: block; }
+.brand__text { min-width: 0; }
+.brand__kicker {
+  margin: 0 0 2px 1px; font-size: 9px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--red-ink);
+}
+.brand h1 {
+  margin: 0; font-family: var(--font-display); font-size: 27px; font-weight: 900;
+  line-height: 1; letter-spacing: -.015em; color: var(--ink);
+  display: flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.brand__accent { color: #C9254A; }
+.brand__ldn {
+  font-family: var(--font-body); font-size: 9.5px; font-weight: 800; letter-spacing: .12em;
+  color: #FFF8EE; background: var(--red); padding: 4px 6px 3px; border-radius: 6px;
+  transform: rotate(-3deg) translateY(1px); line-height: 1; display: inline-block;
+}
+.brand__sub { margin: 5px 0 0 1px; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+/* Compact live date/time shown only in the phone header (replaces the dark ticker there) */
+.brand__now { display: none; }
+
+/* ------------------------------------------------------------------ */
+/*  "Now in London" ticker                                             */
+/* ------------------------------------------------------------------ */
+.nowbar {
+  grid-area: nowbar;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 18px; min-height: 32px;
+  background: var(--ink); color: #F6EEE2;
+  font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  border-right: 1px solid #000;
+}
+.nowbar__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex: none; animation: livePulse 2.2s infinite; }
+.nowbar__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nowbar__tag {
+  flex: none; padding: 2px 7px; border-radius: 999px;
+  background: var(--yellow); color: #2A1B00;
+  font-size: 9px; font-weight: 800; letter-spacing: .08em; white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Finder: search, kind chips, toggles, day strip                     */
+/* ------------------------------------------------------------------ */
+.finder {
+  grid-area: finder;
+  padding: 12px 18px 11px;
+  display: flex; flex-direction: column; gap: 9px;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.search { position: relative; }
+.search__ico {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--muted); pointer-events: none; display: block;
+}
+.search__ico svg { width: 100%; height: 100%; display: block; }
+.search input {
+  width: 100%; height: 40px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--card);
+  padding: 0 38px 0 36px; font-size: 13.5px; font-weight: 500; color: var(--ink);
+  outline: none; -webkit-appearance: none; appearance: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search input::placeholder { color: #9A8C7D; }
+.search input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(254, 44, 85, .16); }
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.search__clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: var(--paper-2); color: var(--ink-2);
+  font-size: 17px; line-height: 1; display: grid; place-items: center; padding: 0 0 2px;
+}
+.search__clear:hover { background: var(--line); }
+
+.chiprow {
+  display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 3px; margin: 0 -2px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.chiprow::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.chip:hover { border-color: #B9AB99; }
+.chip.is-active { background: var(--ink); border-color: var(--ink); color: #FFF8EE; }
+.chip__n { font-size: 10px; opacity: .55; font-weight: 600; }
+
+.toggles { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.toggle {
+  height: 32px; padding: 0 12px 0 10px; border-radius: 9px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.toggle:hover { border-color: #B9AB99; }
+.toggle__box {
+  position: relative; flex: none; width: 15px; height: 15px; border-radius: 5px;
+  border: 1.5px solid #C2B29E; background: #FFFDF8; transition: background .15s, border-color .15s;
+}
+.toggle[aria-pressed="true"] { background: #FFF1EC; border-color: var(--red); color: #A5142F; }
+.toggle[aria-pressed="true"] .toggle__box { background: var(--red); border-color: var(--red); }
+.toggle[aria-pressed="true"] .toggle__box::after {
+  content: ''; position: absolute; left: 3.5px; top: 1px; width: 4.5px; height: 7.5px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(40deg);
+}
+.reset-btn {
+  margin-left: auto; border: 0; background: transparent; padding: 4px 2px;
+  font-size: 11px; font-weight: 700; color: var(--red-ink); white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px;
+}
+
+.daybar { display: flex; flex-direction: column; gap: 7px; }
+.daybar__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; }
+.daybar__cap { font-weight: 700; color: var(--ink-2); letter-spacing: .01em; }
+.daybar__count { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day {
+  height: 48px; padding: 0 0 3px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.day:hover { border-color: #B9AB99; }
+.day__dow { font-size: 8.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); line-height: 1.1; }
+.day__num { font-size: 15.5px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.day.is-today .day__dow { color: #C41E46; }
+.day.is-active { background: var(--ink); border-color: var(--ink); color: #FFF8EE; box-shadow: 0 5px 12px rgba(26, 22, 19, .22); }
+.day.is-active .day__dow { color: #D6CBBE; }
+.day.is-today.is-active .day__dow { color: #FF9AAD; }
+.day.is-active .day__num { color: #FFF8EE; }
+.daybar__note { margin: 0; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+.fallback-note {
+  margin: 0; padding: 7px 9px; border-radius: 9px;
+  background: #FFF1D6; color: #7A4A00; font-size: 10.5px; line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ */
+/*  List header (count + sort)                                         */
+/* ------------------------------------------------------------------ */
+.list-bar {
+  grid-area: listbar;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 18px; background: var(--paper);
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.list-count { font-size: 11.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.list-count b { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--ink); margin-right: 1px; }
+.seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--paper-2); border-radius: 10px; }
+.seg__btn {
+  height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
+  font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.seg__btn:hover { color: var(--ink); }
+.seg__btn.is-active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(26, 22, 19, .16); }
+
+/* ------------------------------------------------------------------ */
+/*  List & cards                                                       */
+/* ------------------------------------------------------------------ */
+.list-wrap {
+  grid-area: list; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); border-right: 1px solid var(--line);
+  scrollbar-width: thin; scrollbar-color: #CDBFAE transparent;
+}
+.list-wrap::-webkit-scrollbar { width: 8px; }
+.list-wrap::-webkit-scrollbar-thumb { background: #D5C7B6; border-radius: 8px; border: 2px solid var(--paper); }
+.list { display: flex; flex-direction: column; gap: 9px; padding: 11px 14px 18px; }
+
+.card {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 100%; padding: 11px 12px 11px 13px;
+  text-align: left; background: var(--card); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 16px;
+  transition: transform .16s, box-shadow .16s, border-color .16s;
+}
+.card:hover { transform: translateY(-1px); border-color: #C7B6A1; box-shadow: 0 9px 20px rgba(54, 36, 18, .1); }
+.card:focus-visible { outline: 3px solid rgba(254, 44, 85, .5); outline-offset: 2px; }
+.card.is-selected { border-color: var(--ink); box-shadow: 0 8px 22px rgba(54, 36, 18, .14); }
+.card__top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 22px; }
+.card__rank { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--red-ink); letter-spacing: .02em; white-space: nowrap; }
+.card__rank .ico { width: 11px; height: 11px; }
+.card__views { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.card__views .ico { width: 8px; height: 8px; color: var(--red); }
+.card__top .pill { margin-left: auto; }
+.card__mid { display: flex; align-items: center; gap: 11px; }
+.card__ico {
+  flex: none; width: 42px; height: 42px; border-radius: 13px;
+  background: var(--soft, #F1E9DB); display: grid; place-items: center;
+  font-size: 21px; line-height: 1;
+}
+.card__txt { flex: 1; min-width: 0; display: block; }
+.card__name { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 700; line-height: 1.12; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.card__meta { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.card__chev {
+  flex: none; margin-left: auto; width: 27px; height: 27px; border-radius: 50%;
+  background: var(--paper-2); color: var(--ink-2); display: grid; place-items: center;
+  transition: background .15s, color .15s, transform .15s;
+}
+.card__chev .ico { width: 13px; height: 13px; }
+.card:hover .card__chev { background: var(--ink); color: #FFF8EE; transform: translateX(2px); }
+.card__bot { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; font-size: 11.5px; color: var(--ink-2); }
+.card__rating { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.card__rating b { color: var(--ink); font-weight: 700; }
+.star { color: #EFA51B; }
+.price-range { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.halal-tag {
+  font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  background: #E9F1E4; color: #355F30; padding: 3px 6px 2px; border-radius: 6px; white-space: nowrap;
+}
+.card__dist { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.card__dist .ico { width: 12px; height: 12px; color: #1A73E8; }
+
+/* Status pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px 0 8px; border-radius: 999px;
+  font-family: var(--font-body); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .005em;
+  white-space: nowrap; flex: none; max-width: 100%;
+}
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pill--open { background: #DFF3E6; color: #0D6B3D; }
+.pill--soon { background: #FFF0D0; color: #865000; }
+.pill--closed { background: #F6E4DF; color: #8A3A30; }
+.pill--neutral { background: #ECE5DA; color: #64584B; }
+
+/* Google-style price index */
+.price { display: inline-flex; align-items: baseline; font-family: var(--font-body); font-size: 13px; font-weight: 800; letter-spacing: .1em; line-height: 1; flex: none; }
+.price__on { color: var(--ink); }
+.price__off { color: #D2C5B4; }
+.price--sm { font-size: 10.5px; letter-spacing: .04em; }
+.price-na {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border-radius: 999px; background: var(--paper-2); color: var(--ink-2);
+  font-size: 10px; font-weight: 700; white-space: nowrap; letter-spacing: .01em;
+}
+.d-statusrow .price-na { height: 24px; font-size: 11px; }
+.pin-tip__row .price-na { height: 18px; font-size: 9.5px; }
+
+.empty {
+  padding: 28px 18px 24px; text-align: center;
+  border: 1.5px dashed #CFC0AD; border-radius: 16px; background: rgba(255, 253, 248, .6);
+}
+.empty__ico { font-size: 28px; line-height: 1; }
+.empty h3 { margin: 9px 0 4px; font-family: var(--font-display); font-size: 21px; font-weight: 800; color: var(--ink); }
+.empty p { margin: 0 0 13px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* Sidebar footer */
+.credit {
+  grid-area: credit;
+  padding: 9px 18px 10px; background: var(--paper);
+  border-right: 1px solid var(--line); border-top: 1px solid var(--line);
+  font-size: 9.5px; line-height: 1.5; color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Map                                                                */
+/* ------------------------------------------------------------------ */
+.map-wrap {
+  grid-area: map; position: relative; min-height: 0; overflow: hidden;
+  background: #F5EEE1;
+}
+#map { position: absolute; inset: 0; background: #F5EEE1; font-family: var(--font-body); }
+
+.map-loading {
+  position: absolute; inset: 0; z-index: 1200;
+  background: radial-gradient(circle at 50% 42%, #FBF6EC 0%, #EEE5D6 72%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px; text-align: center; color: var(--ink-2);
+}
+.map-loading__pin {
+  position: relative; width: 34px; height: 34px; border-radius: 50% 50% 50% 0;
+  background: var(--red); transform: rotate(-45deg); animation: dropPin 1.15s ease-in-out infinite;
+  box-shadow: 0 8px 14px rgba(40, 20, 10, .25);
+}
+.map-loading__pin::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #FFF8EE; }
+.map-loading p { margin: 0; font-size: 12.5px; line-height: 1.5; max-width: 320px; }
+.map-loading.is-error { background: var(--paper); }
+.map-loading .btn { margin-top: 2px; }
+
+.map-ui { position: absolute; inset: 0; z-index: 1000; pointer-events: none; }
+.map-hint {
+  position: absolute; left: 12px; top: 12px; max-width: calc(100% - 86px);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 11px; border-radius: 999px;
+  background: rgba(26, 22, 19, .88); color: #FFF8EE;
+  font-size: 11px; font-weight: 600; letter-spacing: .01em; line-height: 1.3;
+  box-shadow: 0 4px 12px rgba(30, 18, 8, .25); pointer-events: none;
+}
+.map-hint span { color: var(--teal); }
+
+.map-ctrls {
+  position: absolute; top: 12px; right: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: auto;
+}
+.zoom-group {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #FFFDF8; border: 1.5px solid var(--ink); border-radius: 13px;
+  box-shadow: 0 5px 14px rgba(30, 18, 8, .2);
+}
+.zoom-group button {
+  width: 42px; height: 42px; border: 0; background: transparent; color: var(--ink);
+  display: grid; place-items: center; padding: 0;
+}
+.zoom-group button + button { border-top: 1px solid var(--line); }
+.zoom-group button:hover { background: var(--paper-2); }
+.zoom-group button svg { width: 18px; height: 18px; display: block; }
+.locate-btn {
+  position: relative; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  border: 1.5px solid var(--ink); background: #FFFDF8; color: var(--ink);
+  display: grid; place-items: center;
+  box-shadow: 0 5px 14px rgba(30, 18, 8, .22);
+  transition: background .15s, color .15s, transform .15s, border-color .15s, box-shadow .15s;
+}
+.locate-btn:hover { transform: scale(1.05); }
+.locate-btn svg { width: 21px; height: 21px; display: block; }
+.locate-btn.is-active {
+  background: #1A73E8; border-color: #1558B0; color: #fff;
+  box-shadow: 0 0 0 4px rgba(26, 115, 232, .25), 0 5px 14px rgba(30, 18, 8, .25);
+}
+.locate-btn.is-error { border-color: #B93A2B; color: #A52A1D; }
+.locate-btn.is-busy svg { opacity: 0; }
+.locate-btn__spin {
+  position: absolute; width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid rgba(26, 22, 19, .18); border-top-color: var(--red);
+  display: none; animation: spin .8s linear infinite;
+}
+.locate-btn.is-busy .locate-btn__spin { display: block; }
+
+.map-msg {
+  position: absolute; top: 12px; left: 12px; right: 76px; z-index: 5; max-width: 470px;
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px 9px 11px; border-radius: 14px;
+  background: #FFFDF8; border: 1.5px solid var(--ink);
+  box-shadow: 0 12px 28px rgba(30, 18, 8, .28);
+  font-size: 12px; line-height: 1.35; color: var(--ink);
+  pointer-events: auto;
+}
+.map-msg--error { border-color: #B93A2B; background: #FFF8F5; }
+.map-msg--ok { border-color: #0D6B3D; background: #F6FCF8; }
+.map-msg__ico {
+  flex: none; width: 19px; height: 19px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+}
+.map-msg--ok .map-msg__ico { background: #128A52; }
+.map-msg--ok .map-msg__ico::after { content: '✓'; }
+.map-msg--error .map-msg__ico { background: #C4392A; }
+.map-msg--error .map-msg__ico::after { content: '!'; }
+.map-msg--info .map-msg__ico { background: #1A73E8; }
+.map-msg--info .map-msg__ico::after { content: 'i'; font-family: Georgia, serif; font-style: italic; }
+.map-msg--busy .map-msg__ico { background: transparent; border: 2.5px solid rgba(26, 22, 19, .16); border-top-color: var(--red); animation: spin .8s linear infinite; }
+.map-msg__txt { flex: 1; min-width: 0; }
+.map-msg__acts { display: inline-flex; gap: 6px; flex: none; }
+.map-msg__act {
+  border: 0; background: var(--ink); color: #FFF8EE; border-radius: 8px;
+  height: 28px; padding: 0 10px; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.map-msg__act:hover { background: #000; }
+.map-msg__close {
+  flex: none; width: 26px; height: 26px; border: 0; border-radius: 50%; padding: 0 0 2px;
+  background: transparent; color: var(--ink-2); font-size: 18px; line-height: 1;
+}
+.map-msg__close:hover { background: var(--paper-2); }
+
+.map-legend { position: absolute; left: 12px; bottom: 32px; pointer-events: auto; }
+.legend-btn {
+  height: 36px; padding: 0 12px; border-radius: 12px;
+  border: 1.5px solid var(--ink); background: #FFFDF8; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700;
+  box-shadow: 0 5px 14px rgba(30, 18, 8, .2);
+}
+.legend-btn:hover { background: var(--paper-2); }
+.legend-btn__dots { display: inline-flex; gap: 2px; }
+.legend-btn__dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.legend-panel {
+  position: absolute; left: 0; bottom: 46px; width: 238px; max-width: calc(100vw - 24px);
+  padding: 12px 13px 11px; border-radius: 14px;
+  background: #FFFDF8; border: 1.5px solid var(--ink);
+  box-shadow: 0 14px 34px rgba(30, 18, 8, .28);
+  font-size: 11px; line-height: 1.4; color: var(--ink-2);
+}
+.legend-panel h4 { margin: 0 0 7px; font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--ink); }
+.legend-colors { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.legend-colors span { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.legend-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.legend-swatch {
+  flex: none; width: 13px; height: 13px; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg); border: 1.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+.legend-swatch--mains { background: #E8452F; }
+.legend-swatch--closed { background: #B9B1A6; }
+.legend-swatch--you { border-radius: 50%; transform: none; background: #1A73E8; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(26, 115, 232, .35); }
+.legend-cluster {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ink); color: #FFF8EE; font-size: 9px; font-weight: 800;
+  display: grid; place-items: center; border: 1.5px solid #FFF8EE;
+  box-shadow: 0 0 0 1.5px rgba(254, 44, 85, .85);
+}
+.legend-tag {
+  flex: none; display: inline-flex; font-size: 10.5px; font-weight: 800; line-height: 1;
+  padding: 3px 6px; border-radius: 999px; background: #FFFDF8; border: 1.5px solid var(--ink);
+}
+.legend-tag .on { color: var(--ink); }
+.legend-tag .off { color: #C9BCAA; }
+.legend-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 10px; line-height: 1.4; color: var(--muted); }
+
+/* ------------------------------------------------------------------ */
+/*  Leaflet overrides + custom markers                                 */
+/* ------------------------------------------------------------------ */
+.leaflet-container { background: #F5EEE1; font-family: var(--font-body); }
+/* Soft, warm, low-contrast basemap so pins and price tags stay the loudest thing on the map */
+.leaflet-tile-pane { filter: sepia(.24) saturate(.55) contrast(.8) brightness(1.07); opacity: .68; }
+/* Leaflet's own CSS can give svg inside the map z-index 200, which would sit over html labels.
+   Keep svg in normal pane order so text placed over any svg icon is never hidden. */
+.leaflet-container svg { z-index: auto !important; }
+.leaflet-container a { color: #3D352E; }
+.leaflet-control-attribution {
+  font-size: 9.5px !important; line-height: 1.3;
+  background: rgba(255, 253, 248, .88) !important; color: #5B5147;
+  padding: 2px 7px !important; border-top-left-radius: 8px;
+}
+.leaflet-control-attribution a { color: #3D352E !important; text-decoration: underline; }
+.leaflet-marker-icon.pin-marker,
+.leaflet-marker-icon.cluster-marker,
+.leaflet-marker-icon.you-marker { background: none; border: none; }
+
+/* Google-Maps-style pins */
+.pin-wrap { position: relative; width: 100%; height: 100%; }
+.pin {
+  position: absolute; left: 3px; top: 0; width: 38px; height: 38px; z-index: 1;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--c, #E8452F); border: 2px solid #fff;
+  box-shadow: 0 4px 10px rgba(30, 18, 8, .35), 0 1px 2px rgba(30, 18, 8, .3);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .16s, opacity .2s, filter .2s, box-shadow .16s;
+}
+.pin__ico {
+  transform: rotate(45deg); width: 22px; height: 22px; border-radius: 50%;
+  background: #FFFDF8; display: grid; place-items: center;
+  font-size: 13px; line-height: 1; box-shadow: 0 1px 2px rgba(0, 0, 0, .14);
+}
+.pin-tag {
+  position: absolute; left: 50%; top: 42px; z-index: 2; transform: translateX(-50%);
+  height: 17px; min-width: 38px; padding: 0 5px; border-radius: 999px;
+  background: #FFFDF8; border: 1.5px solid var(--ink);
+  box-shadow: 0 2px 4px rgba(30, 18, 8, .22);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-body); font-size: 9px; font-weight: 800; letter-spacing: .2px;
+  line-height: 1; white-space: nowrap;
+  transition: opacity .2s, filter .2s, background .15s, border-color .15s;
+}
+.pin-tag .on { color: var(--ink); }
+.pin-tag .off { color: #C9BCAA; }
+/* No price on Google: say so plainly instead of showing four faint pound signs */
+.pin-tag--na { background: #F6EFE4; border-color: #B9AB99; color: var(--ink-2); font-size: 8px; font-weight: 700; letter-spacing: 0; padding: 0 4px; }
+
+.pin-wrap.is-closed .pin { filter: grayscale(1) brightness(1.04); opacity: .58; }
+.pin-wrap.is-closed .pin-tag { filter: grayscale(1); opacity: .78; }
+.pin-wrap.is-hover:not(.is-selected) .pin { transform: rotate(-45deg) scale(1.08); }
+.pin-wrap.is-selected .pin {
+  transform: rotate(-45deg) scale(1.16); opacity: 1; filter: none;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--red), 0 8px 16px rgba(30, 18, 8, .4);
+}
+.pin-wrap.is-selected .pin-tag { background: var(--ink); border-color: var(--ink); opacity: 1; filter: none; }
+.pin-wrap.is-selected .pin-tag .on { color: #FFF7EC; }
+.pin-wrap.is-selected .pin-tag .off { color: #7E7164; }
+.pin-wrap.is-selected .pin-tag--na { background: var(--ink); border-color: var(--ink); color: #FFF7EC; }
+.pin-wrap.is-selected::after {
+  content: ''; position: absolute; left: 50%; top: 46px; z-index: 0;
+  width: 12px; height: 12px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: rgba(254, 44, 85, .9);
+  pointer-events: none; animation: halo 1.6s ease-out infinite;
+}
+.pin-marker { outline: none; cursor: pointer; }
+.cluster-marker { outline: none; cursor: pointer; }
+.pin-marker:focus-visible .pin { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1A73E8, 0 6px 12px rgba(30, 18, 8, .35); }
+.cluster-marker:focus-visible .cluster { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1A73E8; }
+
+/* Clusters of spots that sit close together */
+.cluster {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--ink); color: #FFF8EE;
+  border: 2.5px solid #FFF8EE;
+  box-shadow: 0 0 0 2px rgba(254, 44, 85, .85), 0 6px 14px rgba(30, 18, 8, .35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1; transition: transform .15s;
+}
+.cluster:hover { transform: scale(1.07); }
+.cluster.is-quiet { background: #6F6559; box-shadow: 0 0 0 2px rgba(190, 180, 168, .9), 0 6px 14px rgba(30, 18, 8, .3); }
+.cluster__n { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.cluster__l {
+  margin-top: 1px; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-body); font-size: 7px; font-weight: 800; letter-spacing: .07em;
+  text-transform: uppercase; color: #D8CCBC;
+}
+.cluster--lg .cluster__n { font-size: 20px; }
+.cluster--xl .cluster__n { font-size: 23px; }
+
+/* Live location marker */
+.you-marker { background: none; border: none; pointer-events: none !important; }
+.you { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.you__pulse { position: absolute; inset: 4px; border-radius: 50%; background: rgba(26, 115, 232, .38); animation: youPulse 2s ease-out infinite; }
+.you__dot { position: relative; width: 16px; height: 16px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+/* Pin hover tooltip */
+.leaflet-tooltip.pin-tip-wrap {
+  background: #FFFDF8; border: 1.5px solid var(--ink); border-radius: 12px;
+  box-shadow: 0 12px 26px rgba(30, 18, 8, .26); padding: 8px 10px 7px;
+  width: max-content; max-width: 230px; white-space: normal;
+  font-family: var(--font-body); color: var(--ink);
+}
+.leaflet-tooltip-top.pin-tip-wrap::before { border-top-color: var(--ink); }
+.pin-tip__name { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.pin-tip__meta { margin: 2px 0 6px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.pin-tip__row { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.pin-tip__status { margin: 5px 0 0; font-size: 10.5px; font-weight: 700; }
+.pin-tip__status.t-open { color: #0D6B3D; }
+.pin-tip__status.t-soon { color: #865000; }
+.pin-tip__status.t-closed { color: #8A3A30; }
+.pin-tip__status.t-neutral { color: #64584B; }
+.pin-tip__cta { margin: 6px 0 0; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red-ink); }
+
+/* ------------------------------------------------------------------ */
+/*  Detail dialog                                                      */
+/* ------------------------------------------------------------------ */
+.detail-backdrop {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(18, 12, 8, .64);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; overflow-y: auto;
+  opacity: 0; transition: opacity .2s ease;
+}
+.detail-backdrop.is-open { opacity: 1; }
+.detail-dialog {
+  position: relative; display: grid;
+  grid-template-columns: minmax(290px, 372px) minmax(0, 1fr);
+  width: min(1120px, 96vw);
+  max-height: 92vh; max-height: 92dvh;
+  background: var(--card); border-radius: 26px; overflow: hidden;
+  box-shadow: 0 34px 90px rgba(8, 5, 2, .5);
+  transform: translateY(18px) scale(.98);
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+.detail-backdrop.is-open .detail-dialog { transform: none; }
+.detail-close {
+  position: absolute; top: 14px; right: 14px; z-index: 6;
+  width: 38px; height: 38px; border-radius: 50%; padding: 0;
+  border: 1.5px solid var(--ink); background: #FFFDF8; color: var(--ink);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  transition: transform .18s, background .15s, color .15s;
+}
+.detail-close .ico { width: 16px; height: 16px; }
+.detail-close:hover { background: var(--ink); color: #FFF8EE; transform: rotate(90deg); }
+
+.detail-video {
+  position: relative; min-height: 0;
+  background: linear-gradient(165deg, #17120F 0%, #231812 52%, var(--deep, #7A2414) 130%);
+  display: flex; align-items: center; justify-content: center; padding: 22px;
+}
+.detail-video__tag {
+  position: absolute; left: 16px; top: 16px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px 5px 8px; border-radius: 999px;
+  background: rgba(10, 7, 5, .58); color: #FFF8EE;
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2;
+  white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+.detail-video__tag .ico { width: 10px; height: 10px; color: #25F4EE; }
+.video-frame {
+  position: relative; flex: none; width: min(100%, 330px, calc((92vh - 96px) * .5625));
+  width: min(100%, 330px, calc((92dvh - 96px) * .5625));
+  aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden;
+  background: #000; box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+}
+.video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* TikTok player notices, shown inside the 9:16 frame */
+.tt-overlay {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 9px; padding: 18px 16px; text-align: center;
+  background: linear-gradient(180deg, rgba(16, 11, 9, .86) 0%, rgba(16, 11, 9, .95) 100%);
+  color: #FFF8EE;
+}
+.tt-overlay__ico {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(254, 44, 85, .22); color: #FF98AA;
+  font-size: 17px; font-weight: 800; line-height: 1;
+}
+.tt-overlay__title { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 800; line-height: 1.15; color: #FFF8EE; }
+.tt-overlay__text { margin: 0; max-width: 230px; font-size: 11.5px; line-height: 1.45; color: #D9CCBD; }
+.tt-overlay__btns { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 200px; margin-top: 4px; }
+.tt-overlay__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 12px; border-radius: 11px;
+  border: 1.5px solid #FFF8EE; background: transparent; color: #FFF8EE;
+  font: 700 12px var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background .15s, transform .12s;
+}
+.tt-overlay__btn:hover { background: rgba(255, 248, 238, .14); transform: translateY(-1px); }
+.tt-overlay__btn--primary { background: #FFF8EE; color: var(--ink); }
+.tt-overlay__btn--primary:hover { background: #FFE9EC; }
+.tt-overlay__btn:focus-visible { outline-color: #FFF8EE; }
+.tt-overlay__code { margin: 2px 0 0; font-size: 8.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #A9998A; }
+
+.tt-muted {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 11px; border-radius: 12px;
+  background: rgba(16, 11, 8, .9); border: 1px solid rgba(255, 248, 238, .24);
+  color: #FFF8EE; font-size: 10.5px; line-height: 1.35;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+}
+.tt-muted__txt { flex: 1; min-width: 0; }
+.tt-muted__btn {
+  flex: none; height: 28px; padding: 0 10px; border-radius: 8px; border: 0;
+  background: #FFF8EE; color: var(--ink); font: 700 11px var(--font-body); white-space: nowrap;
+}
+.tt-muted__btn:hover { background: #FFE9EC; }
+.tt-muted__close {
+  flex: none; width: 24px; height: 24px; padding: 0 0 2px; border: 0; border-radius: 50%;
+  background: transparent; color: #D9CCBD; font-size: 16px; line-height: 1;
+}
+.tt-muted__close:hover { background: rgba(255, 248, 238, .14); }
+
+.detail-body {
+  min-height: 0; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+  padding: 26px 30px 30px; scrollbar-width: thin; scrollbar-color: #CDBFAE transparent;
+}
+.detail-body::-webkit-scrollbar { width: 8px; }
+.detail-body::-webkit-scrollbar-thumb { background: #D5C7B6; border-radius: 8px; border: 2px solid var(--card); }
+
+.d-head { padding-right: 44px; }
+.d-eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.rank-pill {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 7px;
+  border-radius: 999px; background: #FFE8E2; color: #A5162F;
+  font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+}
+.rank-pill .ico { width: 11px; height: 11px; }
+.d-eyebrow__meta { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.d-title {
+  margin: 0; font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 38px); font-weight: 900;
+  line-height: 1.04; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere;
+}
+.d-address { display: flex; align-items: flex-start; gap: 6px; margin: 9px 0 0; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
+.d-address .ico { width: 14px; height: 14px; margin-top: 2px; color: var(--red-ink); }
+.d-statusrow { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; margin-top: 12px; }
+.d-statusrow .pill { height: 26px; padding: 0 11px 0 9px; font-size: 11.5px; }
+.d-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+.d-inline b { color: var(--ink); font-weight: 700; }
+.d-inline .price { margin-right: 2px; }
+.muted { color: var(--muted); font-weight: 500; }
+.d-warn { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: #8A5300; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 40px; padding: 0 15px; border-radius: 12px;
+  font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  border: 1.5px solid var(--ink);
+  transition: transform .12s, background .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.btn .ico { width: 15px; height: 15px; }
+.btn--primary { background: var(--ink); color: #FFF8EE; box-shadow: 0 4px 0 rgba(26, 22, 19, .16); }
+.btn--primary:hover { background: #000; transform: translateY(-1px); }
+.btn--ghost { background: var(--card); color: var(--ink); }
+.btn--ghost:hover { background: var(--paper-2); }
+.btn.is-done { background: #DFF3E6; border-color: #0D6B3D; color: #0D6B3D; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.d-note { margin-top: 16px; padding: 11px 13px 12px; border-radius: 14px; background: #FFF1D6; border: 1px solid #F0D49B; }
+.d-note__k, .d-halal__k {
+  display: block; margin-bottom: 3px; font-size: 9.5px; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; color: #8A5300;
+}
+.d-note__t { margin: 0; font-size: 12.5px; line-height: 1.5; color: #4F3508; overflow-wrap: anywhere; }
+.d-halal { margin-top: 10px; padding: 11px 13px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+.d-halal__k { color: var(--ink-2); }
+.d-halal__t { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+
+.tt-card {
+  margin-top: 16px; padding: 13px 14px 12px; border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(#1B1512, #1B1512) padding-box, linear-gradient(100deg, #25F4EE, #6B5CFF 45%, #FE2C55) border-box;
+  color: #F6EEE3;
+}
+.tt-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 7px; }
+.tt-logo { flex: none; width: 22px; height: 22px; border-radius: 7px; background: #000; display: grid; place-items: center; color: #25F4EE; box-shadow: 2px 0 0 rgba(254, 44, 85, .85); }
+.tt-logo .ico { width: 12px; height: 12px; }
+.tt-creator { font-size: 12.5px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.tt-date { font-size: 11px; color: #B7A798; }
+.tt-cap { margin: 0; font-size: 12.5px; line-height: 1.5; color: #EDE4D8; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tt-stats { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 10.5px; color: #B7A798; }
+.tt-stats b { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #fff; margin-right: 3px; }
+
+.d-sec { margin-top: 22px; }
+.d-h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
+.peoplesay {
+  margin: 0 0 16px; padding: 12px 14px 13px; border-radius: 4px 16px 16px 16px;
+  background: var(--paper); border-left: 4px solid var(--red);
+  font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.comments-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 9px; }
+.d-h4 { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.comments-head__n { font-size: 11px; white-space: nowrap; }
+.comments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.comment { display: flex; align-items: flex-start; gap: 10px; }
+.comment__av {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--paper-2); border: 1px solid var(--line);
+  display: grid; place-items: center; overflow: hidden;
+  font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1;
+}
+.comment__bd { flex: 1; min-width: 0; padding: 8px 11px 9px; border-radius: 4px 14px 14px 14px; background: var(--paper); border: 1px solid var(--line); }
+.comment__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.comment__user { font-size: 11.5px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.comment__likes { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: #B02445; white-space: nowrap; }
+.comment__text { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.more-btn {
+  width: 100%; height: 36px; margin-top: 10px; border-radius: 11px;
+  border: 1.5px dashed #C8B8A4; background: transparent; color: var(--ink-2);
+  font-size: 11.5px; font-weight: 700;
+}
+.more-btn:hover { background: var(--paper); border-style: solid; }
+.d-muted-p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+.hours-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hours-table th, .hours-table td { padding: 8px 10px; vertical-align: baseline; }
+.hours-table th { text-align: left; font-weight: 600; color: var(--ink); border-radius: 9px 0 0 9px; }
+.hours-table td { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; border-radius: 0 9px 9px 0; line-height: 1.45; }
+.hours-table tr + tr th, .hours-table tr + tr td { border-top: 1px solid var(--line); }
+.hours-table tr.is-active th, .hours-table tr.is-active td { background: #FFF0EA; color: var(--ink); font-weight: 700; }
+.hours-table tr.is-active th { box-shadow: inset 3px 0 0 var(--red); }
+.hours-table .hol { margin-left: 2px; font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.hours-table .hours-today {
+  margin-left: 5px; padding: 2px 5px 1px; border-radius: 5px;
+  background: var(--red); color: #fff; font-size: 8.5px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.hours-table td .is-closed { color: #96473C; font-weight: 600; }
+.hours-table td.is-missing { color: var(--muted); font-style: italic; }
+.hours-table .star-mark { color: #B36A00; font-weight: 800; margin-left: 1px; }
+.hours-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.d-source { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+
+/* ------------------------------------------------------------------ */
+/*  Phone / tablet (single column, map sticks to the top)              */
+/* ------------------------------------------------------------------ */
+@media (max-width: 979px) {
+  .app {
+    display: flex; flex-direction: column;
+    height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+  }
+  /* Compact phone header: one slim row instead of a tall brand block plus the dark ticker */
+  .brand {
+    gap: 9px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+    border-right: 0;
+  }
+  .brand__mark { width: 32px; height: 32px; border-radius: 10px; box-shadow: 2px 2px 0 var(--red), 0 5px 10px rgba(40, 26, 12, .18); }
+  .brand__mark svg { width: 23px; height: 23px; }
+  .brand h1 { font-size: 21px; }
+  .brand__kicker, .brand__sub { display: none; }
+  .brand__now {
+    display: block; margin-left: auto; white-space: nowrap;
+    font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  /* The date is on the day strip below and the time is in the brand row, so the dark ticker goes */
+  .nowbar { display: none; }
+
+  /* The map is the main thing on a phone */
+  .map-wrap {
+    position: sticky; top: 0; z-index: 60;
+    height: 54vh; height: 54dvh; min-height: 350px; max-height: 560px;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .map-hint { display: none; }
+  .map-ctrls { top: 10px; right: 10px; gap: 6px; }
+  .map-legend { left: 10px; bottom: 24px; }
+  .legend-btn { height: 30px; padding: 0 9px; gap: 5px; border-radius: 10px; font-size: 10px; }
+  .legend-btn__dots i { width: 6px; height: 6px; }
+  .legend-panel { bottom: 38px; width: 228px; max-height: 240px; overflow-y: auto; }
+
+  .finder { padding: 10px 16px 10px; gap: 8px; border-right: 0; }
+  /* 16px stops iOS Safari zooming the whole page when the search field is tapped */
+  .search input { height: 42px; font-size: 16px; }
+  .list-bar { padding: 7px 16px; border-right: 0; }
+  .list-wrap { overflow: visible; border-right: 0; }
+  .list { padding: 11px 12px 16px; }
+  .credit { border-right: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+
+  /* On a narrow map the message wraps: icon + text + dismiss, then any action buttons below */
+  .map-msg { right: 68px; flex-wrap: wrap; row-gap: 6px; font-size: 11.5px; }
+  .map-msg__ico { order: 1; }
+  .map-msg__txt { order: 2; }
+  .map-msg__close { order: 4; }
+  .map-msg__acts { order: 5; flex: 1 0 100%; justify-content: flex-end; }
+
+  /* Detail becomes a full-screen sheet: dark video at top, paper below */
+  .detail-backdrop {
+    padding: 0; align-items: flex-start; justify-content: flex-start;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .detail-dialog {
+    display: block; width: 100%; max-width: none;
+    max-height: none; min-height: 100vh; min-height: 100dvh;
+    border-radius: 0; box-shadow: none; background: transparent;
+    overflow: visible;
+    transform: none; transition: none;
+  }
+  .detail-backdrop.is-open .detail-dialog { transform: none; }
+  .detail-video { padding: 20px 16px 34px; }
+  .video-frame { width: min(66vw, 310px); max-width: 100%; }
+  .detail-video__tag { top: 18px; left: 14px; max-width: calc(100% - 86px); }
+  .detail-body {
+    position: relative; margin-top: -18px; padding: 24px 18px calc(36px + env(safe-area-inset-bottom, 0px));
+    max-height: none; overflow: visible;
+    background: var(--card); border-radius: 24px 24px 0 0;
+  }
+  .detail-close {
+    position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px;
+    background: rgba(255, 253, 248, .95); width: 40px; height: 40px;
+  }
+  .detail-close:hover { transform: none; }
+  .d-actions .btn--primary { flex: 1 1 100%; }
+  .d-actions .btn--ghost { flex: 1 1 calc(50% - 4px); }
+}
+
+/* Landscape phones: don't trap the map sticky over a short screen */
+@media (max-width: 979px) and (max-height: 480px) {
+  .map-wrap { position: relative; height: 70vh; min-height: 250px; max-height: none; }
+  .legend-panel { max-height: 168px; }
+  .video-frame { width: min(66vw, 310px, calc((100vh - 72px) * .5625)); }
+}
+
+/* Short laptop windows: trim the header so more of the list is visible */
+@media (min-width: 980px) and (max-height: 820px) {
+  .brand { padding: 10px 18px 8px; }
+  .brand__mark { width: 38px; height: 38px; border-radius: 12px; }
+  .brand__mark svg { width: 26px; height: 26px; }
+  .brand h1 { font-size: 24px; }
+  .brand__sub { display: none; }
+  .finder { padding: 10px 18px 9px; gap: 7px; }
+  .day { height: 42px; }
+  .daybar { gap: 5px; }
+  .credit { padding: 7px 18px 8px; }
+}
+
+@media (max-width: 420px) {
+  .brand { padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px; gap: 8px; }
+  .brand__mark { width: 30px; height: 30px; border-radius: 9px; }
+  .brand h1 { font-size: 20px; gap: 5px; }
+  .brand__now { font-size: 8.5px; letter-spacing: .05em; }
+  .finder { padding: 9px 14px 10px; }
+  .list-bar { padding: 7px 14px; }
+  .list { padding: 10px 10px 16px; }
+  .card { padding: 10px 11px; }
+  .card__name { font-size: 18px; }
+  .day { height: 46px; }
+  .day__dow { font-size: 8px; }
+  .peoplesay { font-size: 16px; }
+  .d-title { font-size: 28px; }
+}
+
+/* No hover effects left stuck on after a tap */
+@media (hover: none) {
+  .card:hover { transform: none; border-color: var(--line); box-shadow: none; }
+  .card.is-selected:hover { border-color: var(--ink); box-shadow: 0 8px 22px rgba(54, 36, 18, .14); }
+  .card:hover .card__chev { background: var(--paper-2); color: var(--ink-2); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Brand -->
+  <header class="brand">
+    <div class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M20 2.5c-7.4 0-13.4 5.9-13.4 13.2 0 9.4 11.8 18.9 12.6 19.5a1.2 1.2 0 0 0 1.6 0c.8-.6 12.6-10.1 12.6-19.5C33.4 8.4 27.4 2.5 20 2.5Z" fill="#FE2C55"/>
+        <circle cx="20" cy="15.8" r="6.8" fill="#FFF8EE"/>
+        <path d="M17.2 16.4c1.6 2.3 4.9 2.6 6.9.4" stroke="#1A1613" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="17.3" cy="13.4" r="1.05" fill="#1A1613"/>
+        <circle cx="22.7" cy="13.4" r="1.05" fill="#1A1613"/>
+      </svg>
+    </div>
+    <div class="brand__text">
+      <p class="brand__kicker">TikTok’s London, mapped</p>
+      <h1>Viral <span class="brand__accent">Bites</span> <span class="brand__ldn">LDN</span></h1>
+      <p class="brand__sub">The food spots TikTok won’t stop showing you — pinned onto London.</p>
+    </div>
+    <span class="brand__now" id="brandNow"></span>
+  </header>
+
+  <!-- Live "now in London" ticker -->
+  <div class="nowbar" aria-label="Current date and time in London">
+    <span class="nowbar__dot" aria-hidden="true"></span>
+    <span class="nowbar__text" id="nowText">Now in London</span>
+    <span class="nowbar__tag" id="nowTag" hidden></span>
+  </div>
+
+  <!-- Map -->
+  <main class="map-wrap" id="mapWrap" aria-label="Map of TikTok-viral food spots in London">
+    <div id="map" class="map"></div>
+
+    <div class="map-loading" id="mapLoading" role="status">
+      <div class="map-loading__pin" aria-hidden="true"></div>
+      <p id="mapLoadingText">Pinning the spots on the map…</p>
+    </div>
+
+    <div class="map-ui">
+      <div class="map-hint" id="mapHint">Tap a pin to watch its TikTok <span aria-hidden="true">▶</span></div>
+      <div class="map-msg" id="mapMsg" role="status" aria-live="polite" hidden></div>
+
+      <div class="map-ctrls">
+        <div class="zoom-group">
+          <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+        <button class="locate-btn" id="locateBtn" type="button" aria-label="Show my live location" title="Show my live location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>
+          </svg>
+          <span class="locate-btn__spin" aria-hidden="true"></span>
+        </button>
+        <button class="locate-btn" id="allBtn" type="button" aria-label="Show all spots across London" title="Show all spots across London">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="map-legend" id="legend">
+        <div class="legend-panel" id="legendPanel" hidden>
+          <h4>Map key</h4>
+          <div class="legend-colors">
+            <span><i class="legend-dot" style="background:#E8452F"></i>Mains</span>
+            <span><i class="legend-dot" style="background:#F09A1E"></i>Grill</span>
+            <span><i class="legend-dot" style="background:#E0457B"></i>Sweet</span>
+            <span><i class="legend-dot" style="background:#12A594"></i>Seafood</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-tag" aria-hidden="true"><span class="on">££</span><span class="off">££</span></span>
+            <span>Google price index, 1–4 · a “no price” tag = not on Google</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-swatch legend-swatch--closed" aria-hidden="true"></span>
+            <span>Faded pin: closed on the chosen day</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-cluster" aria-hidden="true">7</span>
+            <span>Spots close together — tap to zoom in</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-swatch legend-swatch--you" aria-hidden="true"></span>
+            <span>You: your live location</span>
+          </div>
+          <p class="legend-note">Pin colour = type of food; the emoji shows the dish. Prices, ratings and hours are from Google Maps.</p>
+        </div>
+        <button class="legend-btn" id="legendBtn" type="button" aria-expanded="false" aria-controls="legendPanel">
+          <span class="legend-btn__dots" aria-hidden="true"><i style="background:#E8452F"></i><i style="background:#F09A1E"></i><i style="background:#12A594"></i></span>
+          Map key
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Search / filters / day picker -->
+  <section class="finder" aria-label="Search and filter spots">
+    <div class="search">
+      <span class="search__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </span>
+      <label class="sr-only" for="searchInput">Search spots by name, area or food</label>
+      <input id="searchInput" type="search" placeholder="Search spot, area or food…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button class="search__clear" id="searchClear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+
+    <div class="chiprow" id="kindChips" role="group" aria-label="Filter by type of food"></div>
+
+    <div class="toggles">
+      <button class="toggle" id="openToggle" type="button" aria-pressed="false" title="Only show places open on the selected day (or open right now, if the selected day is today)">
+        <span class="toggle__box" aria-hidden="true"></span><span id="openToggleLabel">Open now</span>
+      </button>
+      <button class="toggle" id="halalToggle" type="button" aria-pressed="false" title="Only show places with a halal claim in the data — open a place to see who makes the claim">
+        <span class="toggle__box" aria-hidden="true"></span><span>Halal claims</span>
+      </button>
+      <button class="reset-btn" id="resetBtn" type="button" hidden>Clear filters</button>
+    </div>
+
+    <div class="daybar">
+      <div class="daybar__top">
+        <span class="daybar__cap" id="dayCap">Today</span>
+        <span class="daybar__count" id="dayOpenCount"></span>
+      </div>
+      <div class="days" id="days" role="group" aria-label="Choose a day to check opening hours"></div>
+      <p class="daybar__note">* Holiday hours on Google aren’t confirmed and may differ.</p>
+      <p class="fallback-note" id="fallbackNote" hidden></p>
+    </div>
+  </section>
+
+  <!-- List header -->
+  <div class="list-bar">
+    <span class="list-count" id="listCount" aria-live="polite"></span>
+    <div class="seg" role="group" aria-label="Sort places">
+      <button class="seg__btn is-active" id="sortViral" type="button" aria-pressed="true" title="Most viewed on TikTok first">Most viral</button>
+      <button class="seg__btn" id="sortNear" type="button" aria-pressed="false" title="Sort by distance from your live location">Nearest</button>
+    </div>
+  </div>
+
+  <!-- Scrollable list of places -->
+  <section class="list-wrap" id="listWrap" aria-label="TikTok-viral food spots, most viral first">
+    <div class="list" id="list"></div>
+  </section>
+
+  <footer class="credit">
+    Hours, prices &amp; ratings from Google Maps (checked 26 Dec 2026) · Videos &amp; comments from TikTok. Hours cover 26 Dec 2026 – 1 Jan 2027. Not affiliated with TikTok or Google.
+  </footer>
+</div>
+
+<!-- Place detail dialog (built by JS) -->
+<div class="detail-backdrop" id="detail" hidden>
+  <div class="detail-dialog" id="detailDialog" role="dialog" aria-modal="true" aria-labelledby="detailTitle"></div>
+</div>
+
+<script src="places.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================================== */
+  /*  Constants                                                          */
+  /* ================================================================== */
+  const WEEK = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'];
+  const HOLIDAY = {
+    '2026-12-25': 'Christmas Day',
+    '2026-12-26': 'Boxing Day',
+    '2026-12-31': 'New Year’s Eve',
+    '2027-01-01': 'New Year’s Day'
+  };
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const LONDON = { lat: 51.5074, lng: -0.1278 };
+  /* Opening view: Soho / Covent Garden. At zoom 14 the places show as individual pins and small
+     clusters of 2–4, not one giant circle. Zoom out or tap a cluster to see more of London. */
+  const HOME_VIEW = { center: [51.5128, -0.1305], zoom: 14 };
+
+  const KINDS = {
+    'Pasta': { emoji: '🍝', group: 'mains' },
+    'Dessert': { emoji: '🍰', group: 'sweet' },
+    'Chinese': { emoji: '🥟', group: 'mains' },
+    'Noodles': { emoji: '🍜', group: 'mains' },
+    'Diner': { emoji: '🍳', group: 'mains' },
+    'Soul food': { emoji: '🍗', group: 'mains' },
+    'Shawarma': { emoji: '🌯', group: 'grill' },
+    'Indian': { emoji: '🍛', group: 'mains' },
+    'Potatoes': { emoji: '🥔', group: 'grill' },
+    'Burgers': { emoji: '🍔', group: 'grill' },
+    'Seafood': { emoji: '🦐', group: 'sea' },
+    'Bakery': { emoji: '🥐', group: 'sweet' },
+    'Hot chocolate': { emoji: '🍫', group: 'sweet' },
+    'Fish & chips': { emoji: '🐟', group: 'grill' },
+    'Sandwiches': { emoji: '🥪', group: 'grill' },
+    'Steak': { emoji: '🥩', group: 'grill' },
+    'Taiwanese': { emoji: '🥟', group: 'mains' },
+    'Pizza': { emoji: '🍕', group: 'mains' },
+    'Korean': { emoji: '🍲', group: 'mains' }
+  };
+  const DEFAULT_KIND = { emoji: '🍽️', group: 'mains' };
+
+  /* Static, trusted SVG icons. No place data ever goes through innerHTML. */
+  const ICONS = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a.8.8 0 0 0 1.2.7l11-6.7a.8.8 0 0 0 0-1.4l-11-6.7A.8.8 0 0 0 8 5.3z"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.3 2.5c.5 3.2 2.4 4.8 4 6.7 1.5 1.8 2.4 3.6 2.4 5.9A6.7 6.7 0 0 1 12 21.8a6.7 6.7 0 0 1-6.7-6.7c0-2.3 1.1-4 2.5-5.5.4 1.6 1.2 2.7 2.4 3.2.1-3.5-.3-7.2 2.1-10.3z"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 17.5V5.8l10-2v11.4"/><circle cx="6.7" cy="17.5" r="2.8"/><circle cx="16.7" cy="15.2" r="2.8"/></svg>',
+    near: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 4.8-4.8 2 2-4.8 4.8-2z" fill="currentColor"/></svg>'
+  };
+
+  const INVISIBLE_RE = /[\s\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff]/g;
+
+  /* ================================================================== */
+  /*  Tiny DOM helpers                                                   */
+  /* ================================================================== */
+  function appendKids(node, kids) {
+    for (const kid of kids) {
+      if (kid == null || kid === false || kid === true) continue;
+      if (Array.isArray(kid)) appendKids(node, kid);
+      else if (kid.nodeType) node.appendChild(kid);
+      else node.appendChild(document.createTextNode(String(kid)));
+    }
+  }
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const k in attrs) {
+        const v = attrs[k];
+        if (v == null || v === false) continue;
+        if (k === 'dataset') { for (const d in v) node.dataset[d] = v[d]; }
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'on' && typeof v === 'function') node.addEventListener('click', v);
+        else if (v === true) node.setAttribute(k, '');
+        else node.setAttribute(k, String(v));
+      }
+    }
+    appendKids(node, kids);
+    return node;
+  }
+  function icon(name) {
+    const span = document.createElement('span');
+    span.className = 'ico';
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = ICONS[name] || '';
+    return span;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  const $ = (id) => document.getElementById(id);
+
+  /* ================================================================== */
+  /*  Places data (read-only: nothing in places.js is changed)           */
+  /* ================================================================== */
+  const rawPlaces = Array.isArray(window.PLACES) ? window.PLACES : [];
+  const places = rawPlaces.slice().sort((a, b) => (((b.tiktok && b.tiktok.views) || 0) - ((a.tiktok && a.tiktok.views) || 0)));
+  const byId = new Map();
+  const rankById = new Map();
+  places.forEach((p, i) => { byId.set(p.id, p); rankById.set(p.id, i + 1); });
+
+  function kindOf(kind) { return KINDS[kind] || DEFAULT_KIND; }
+  function clampLevel(v) { const n = Number(v) || 0; return Math.max(0, Math.min(4, Math.round(n))); }
+
+  /* DOM references */
+  const detailEl = $('detail');
+  const dialogEl = $('detailDialog');
+  const daysEl = $('days');
+  const dayCapEl = $('dayCap');
+  const dayCountEl = $('dayOpenCount');
+  const fallbackNoteEl = $('fallbackNote');
+  const kindChipsEl = $('kindChips');
+  const searchInput = $('searchInput');
+  const searchClear = $('searchClear');
+  const openToggle = $('openToggle');
+  const openToggleLabel = $('openToggleLabel');
+  const halalToggle = $('halalToggle');
+  const resetBtn = $('resetBtn');
+  const listEl = $('list');
+  const listWrapEl = $('listWrap');
+  const listCountEl = $('listCount');
+  const sortViral = $('sortViral');
+  const sortNear = $('sortNear');
+  const hintEl = $('mapHint');
+  const msgEl = $('mapMsg');
+  const legendBtn = $('legendBtn');
+  const legendPanel = $('legendPanel');
+  const locateBtn = $('locateBtn');
+  const allBtn = $('allBtn');
+  const zoomInBtn = $('zoomIn');
+  const zoomOutBtn = $('zoomOut');
+  const nowTextEl = $('nowText');
+  const nowTagEl = $('nowTag');
+  const brandNowEl = $('brandNow');
+  const mapEl = $('map');
+
+  /* ================================================================== */
+  /*  Dates, London time and formatting                                  */
+  /* ================================================================== */
+  const LN_FMT = (function () {
+    try {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+    } catch (e) { return null; }
+  })();
+
+  function londonNow() {
+    let o = null;
+    if (LN_FMT) {
+      try {
+        o = {};
+        LN_FMT.formatToParts(new Date()).forEach(pt => { o[pt.type] = pt.value; });
+      } catch (e) { o = null; }
+    }
+    if (!o) {
+      const d = new Date();
+      o = {
+        year: String(d.getFullYear()), month: pad2(d.getMonth() + 1), day: pad2(d.getDate()),
+        hour: String(d.getHours()), minute: pad2(d.getMinutes())
+      };
+    }
+    const h = Number(o.hour) % 24;
+    const mi = Number(o.minute);
+    return {
+      date: o.year + '-' + o.month + '-' + o.day,
+      minutes: h * 60 + mi,
+      hhmm: pad2(h) + ':' + pad2(mi)
+    };
+  }
+
+  function dateUTC(key) {
+    const parts = String(key).split('-').map(Number);
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  }
+  function addDays(key, n) {
+    const dt = dateUTC(key);
+    dt.setUTCDate(dt.getUTCDate() + n);
+    return dt.toISOString().slice(0, 10);
+  }
+  function dayShort(key) {
+    const dt = dateUTC(key);
+    return DOW[dt.getUTCDay()] + ' ' + dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()];
+  }
+  function dayDowNum(key) {
+    const dt = dateUTC(key);
+    return DOW[dt.getUTCDay()] + ' ' + dt.getUTCDate();
+  }
+  function dayLong(key) {
+    const dt = dateUTC(key);
+    return DOW_LONG[dt.getUTCDay()] + ' ' + dt.getUTCDate() + ' ' + MON_LONG[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+  }
+  function postedDate(key) {
+    if (!key) return '';
+    const dt = dateUTC(key);
+    if (isNaN(dt.getTime())) return String(key);
+    return dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+  }
+
+  function fmtTime(m) {
+    const n = ((Math.round(m) % 1440) + 1440) % 1440;
+    return pad2(Math.floor(n / 60)) + ':' + pad2(n % 60);
+  }
+  function slotText(s) {
+    const o = s[0], c = s[1];
+    const open = fmtTime(o);
+    if (c === 1440) return open + '–midnight';
+    if (c > 1440) return open + '–' + fmtTime(c) + ' next day';
+    return open + '–' + fmtTime(c);
+  }
+
+  let nfCompact = null, nfFull = null;
+  try {
+    nfCompact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+    nfFull = new Intl.NumberFormat('en-GB');
+  } catch (e) { /* very old browsers: fall back below */ }
+  function compact(n) {
+    n = Number(n) || 0;
+    if (nfCompact) return nfCompact.format(n);
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(n);
+  }
+  function full(n) {
+    n = Number(n) || 0;
+    return nfFull ? nfFull.format(n) : String(n);
+  }
+
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const R = 6371, toRad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  function formatDist(km) {
+    if (km < 1) { const m = Math.max(10, Math.round(km * 100) * 10); return m + ' m'; }
+    if (km < 10) return km.toFixed(1) + ' km';
+    return Math.round(km) + ' km';
+  }
+
+  /* ================================================================== */
+  /*  State                                                              */
+  /* ================================================================== */
+  const state = {
+    query: '', kind: 'all', openOnly: false, halalOnly: false,
+    day: '2026-12-26', sort: 'viral',
+    selectedId: null, hoverId: null,
+    userPickedDay: false,
+    london: londonNow()
+  };
+  let todayKey = state.london.date;
+  let inWindow = WEEK.includes(todayKey);
+  state.day = inWindow ? todayKey : WEEK[0];
+
+  function isLive() { return inWindow && state.day === todayKey; }
+
+  /* Geolocation state */
+  const geo = { status: 'idle', lat: null, lng: null, accuracy: null, watchId: null, wantNear: false };
+  function geoActive() { return geo.status === 'active' && typeof geo.lat === 'number' && typeof geo.lng === 'number'; }
+  function distTo(p) {
+    if (!geoActive()) return null;
+    return distanceKm(geo.lat, geo.lng, p.lat, p.lng);
+  }
+
+  /* Map state */
+  let map = null, pinLayer = null, pinRenderQueued = false;
+  const markersById = new Map();
+  let youMarker = null, accuracyCircle = null;
+
+  /* Detail state */
+  let detailPlace = null;
+  let detailIframe = null;
+  let detailFrame = null;
+  let detailStatusPill = null;
+  let detailShowAll = false;
+  let detailCloseTimer = null;
+  let lastFocus = null;
+
+  /* TikTok player state for the open detail */
+  const TIKTOK_ORIGIN = 'https://www.tiktok.com';
+  const ttState = { autoplayTries: 0, userStarted: false, muted: false, overlay: null, strip: null };
+
+  /* Map UI state */
+  let hintGone = false;
+  let msgTimer = null;
+
+  /* ================================================================== */
+  /*  Opening status (depends on chosen day + live London time)          */
+  /* ================================================================== */
+  function statusFor(p) {
+    const live = isLive();
+    const dateKey = state.day;
+    const st = {
+      live: live, tone: 'neutral', pill: '', full: '',
+      unconfirmed: false, isOpenNow: false, hasSlots: false,
+      known: false, showOpen: false, isClosed: false
+    };
+
+    if (!p.hours) {
+      st.pill = 'Hours unknown';
+      st.full = 'Opening hours weren’t listed on Google for this week — call or check before you go.';
+      return st;
+    }
+    const rec = p.hours[dateKey];
+    if (!rec) {
+      st.pill = 'Hours not listed';
+      st.full = 'No opening hours listed for this day.';
+      return st;
+    }
+
+    st.known = true;
+    st.unconfirmed = rec.confirmed === false;
+    const star = st.unconfirmed ? '*' : '';
+    const slots = (Array.isArray(rec.slots) ? rec.slots : []).slice().sort((a, b) => a[0] - b[0]);
+    st.hasSlots = slots.length > 0;
+
+    /* Planning another day: show that day's hours, not a live "now" status */
+    if (!live) {
+      if (!slots.length) {
+        st.tone = 'closed';
+        st.pill = 'Closed all day' + star;
+        st.full = 'Closed all day.';
+      } else {
+        st.tone = 'open';
+        st.pill = (slots.length === 1 ? 'Open ' + slotText(slots[0]) : 'Open ' + slotText(slots[0]) + ' +' + (slots.length - 1) + ' more') + star;
+        st.full = 'Open ' + slots.map(slotText).join(' and ') + '.';
+      }
+      st.showOpen = st.hasSlots;
+      st.isClosed = st.known && !st.showOpen;
+      return st;
+    }
+
+    /* Live mode: today's date and real London time */
+    const now = state.london.minutes;
+
+    /* 1. Open right now from today's schedule (includes slots running past midnight) */
+    for (const s of slots) {
+      const o = s[0], c = s[1];
+      if (now >= o && now < c) {
+        const soon = (c - now) <= 45;
+        const closeTxt = c === 1440 ? 'midnight' : (c > 1440 ? fmtTime(c) + ' the next day' : fmtTime(c));
+        st.isOpenNow = true;
+        st.showOpen = true;
+        st.tone = soon ? 'soon' : 'open';
+        st.pill = (soon ? 'Closing soon · till ' : 'Open now · till ') + fmtTime(c) + star;
+        st.full = (soon ? 'Open now — closing soon at ' : 'Open now — closes at ') + closeTxt + '.';
+        return st;
+      }
+    }
+
+    /* 2. Still open from yesterday's overnight slot (closes after midnight) */
+    const prevKey = addDays(dateKey, -1);
+    const prevRec = p.hours[prevKey];
+    if (prevRec && Array.isArray(prevRec.slots)) {
+      for (const s of prevRec.slots) {
+        const c = s[1];
+        if (c > 1440 && now < c - 1440) {
+          const soon = ((c - 1440) - now) <= 45;
+          st.isOpenNow = true;
+          st.showOpen = true;
+          st.tone = soon ? 'soon' : 'open';
+          st.pill = (soon ? 'Closing soon · till ' : 'Open now · till ') + fmtTime(c) + star;
+          st.full = (soon ? 'Open now — closing soon at ' : 'Open now — closes at ') + fmtTime(c) + ' (late hours carried over from ' + dayShort(prevKey) + ').';
+          return st;
+        }
+      }
+    }
+
+    /* 3. Closed right now */
+    if (!slots.length) {
+      st.tone = 'closed';
+      st.pill = 'Closed today' + star;
+      st.full = 'Closed today.';
+    } else if (now < slots[0][0]) {
+      st.tone = 'soon';
+      st.pill = 'Opens at ' + fmtTime(slots[0][0]) + star;
+      st.full = 'Closed right now — opens at ' + fmtTime(slots[0][0]) + '.';
+    } else {
+      const next = slots.find(s => s[0] > now);
+      if (next) {
+        st.tone = 'closed';
+        st.pill = 'Closed · reopens ' + fmtTime(next[0]) + star;
+        st.full = 'Closed right now — reopens at ' + fmtTime(next[0]) + '.';
+      } else {
+        st.tone = 'closed';
+        st.pill = 'Closed for today' + star;
+        st.full = 'Closed for the rest of today.';
+      }
+    }
+    st.showOpen = false;
+    st.isClosed = st.known && !st.showOpen;
+    return st;
+  }
+
+  function pillTitle(st) {
+    return st.full + (st.unconfirmed ? ' Holiday hours on this day aren’t confirmed by Google and may differ.' : '');
+  }
+  function setPill(node, st) {
+    node.className = 'pill pill--' + st.tone;
+    node.textContent = st.pill;
+    node.title = pillTitle(st);
+  }
+
+  function priceEl(level, cls) {
+    const n = clampLevel(level);
+    const span = el('span', {
+      class: 'price' + (cls ? ' ' + cls : ''),
+      'aria-label': n ? ('Price level ' + n + ' of 4') : 'Price level not listed on Google',
+      title: n ? ('Google price index: ' + n + ' of 4') : 'Google price index: not listed'
+    });
+    span.append(
+      el('span', { class: 'price__on', 'aria-hidden': 'true' }, '£'.repeat(n)),
+      el('span', { class: 'price__off', 'aria-hidden': 'true' }, '£'.repeat(4 - n))
+    );
+    return span;
+  }
+  /* No price on Google is shown as words, never as empty pound signs (which would read as ££££) */
+  function priceNa() {
+    return el('span', { class: 'price-na', title: 'Google has no price for this place' }, 'No price on Google');
+  }
+  function hasPrice(p) { return clampLevel(p.priceLevel) > 0 || !!p.price; }
+
+  /* ================================================================== */
+  /*  Filtering, sorting, list rendering                                 */
+  /* ================================================================== */
+  function hasFilters() {
+    return !!(state.query.trim() || state.kind !== 'all' || state.openOnly || state.halalOnly);
+  }
+
+  function filteredPlaces() {
+    const q = state.query.trim().toLowerCase();
+    let list = places.filter(p => {
+      if (state.kind !== 'all' && p.kind !== state.kind) return false;
+      if (state.halalOnly && !p.halal) return false;
+      if (state.openOnly && !statusFor(p).showOpen) return false;
+      if (q) {
+        const creator = (p.tiktok && p.tiktok.creator) ? p.tiktok.creator : '';
+        const hay = (p.name + ' ' + p.area + ' ' + p.kind + ' ' + p.address + ' ' + creator).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    if (state.sort === 'near' && geoActive()) {
+      list = list.slice().sort((a, b) => (distTo(a) - distTo(b)) || (rankById.get(a.id) - rankById.get(b.id)));
+    }
+    return list;
+  }
+
+  function updateListCount(n) {
+    if (!listCountEl) return;
+    listCountEl.textContent = '';
+    if (hasFilters()) listCountEl.append(el('b', null, String(n)), ' of ' + places.length + ' spots');
+    else listCountEl.append(el('b', null, String(n)), ' spots');
+  }
+
+  function buildCard(p) {
+    const info = kindOf(p.kind);
+    const rank = rankById.get(p.id) || 1;
+    const st = statusFor(p);
+    const card = el('button', {
+      type: 'button',
+      class: 'card g-' + info.group + (state.selectedId === p.id ? ' is-selected' : ''),
+      dataset: { id: p.id }
+    });
+
+    /* Top row: viral rank, views, open status */
+    const top = el('span', { class: 'card__top' });
+    top.append(
+      el('span', { class: 'card__rank' }, icon('flame'), '#' + rank),
+      el('span', { class: 'card__views', title: full(p.tiktok.views) + ' views on TikTok' }, icon('play'), compact(p.tiktok.views) + ' views')
+    );
+    const pill = el('span', { class: 'pill' });
+    setPill(pill, st);
+    top.append(pill);
+
+    /* Middle row: food emoji, name, area · kind */
+    const mid = el('span', { class: 'card__mid' });
+    mid.append(el('span', { class: 'card__ico', 'aria-hidden': 'true' }, info.emoji));
+    const txt = el('span', { class: 'card__txt' });
+    txt.append(
+      el('span', { class: 'card__name' }, p.name),
+      el('span', { class: 'card__meta' }, p.area + ' · ' + p.kind)
+    );
+    mid.append(txt, el('span', { class: 'card__chev', 'aria-hidden': 'true' }, icon('chevron')));
+
+    /* Bottom row: price index + range, rating, halal claim, distance */
+    const bot = el('span', { class: 'card__bot' });
+    if (hasPrice(p)) {
+      bot.append(priceEl(p.priceLevel), el('span', { class: 'price-range' }, p.price || 'Price not listed'));
+    } else {
+      bot.append(priceNa());
+    }
+    bot.append(el('span', { class: 'card__rating', title: full(p.reviews) + ' Google reviews' },
+      el('span', { class: 'star', 'aria-hidden': 'true' }, '★'),
+      el('b', null, Number(p.rating).toFixed(1)),
+      el('span', { class: 'muted' }, '(' + full(p.reviews) + ')')
+    ));
+    if (p.halal) bot.append(el('span', { class: 'halal-tag', title: p.halal }, 'Halal claim'));
+    if (geoActive()) {
+      const km = distTo(p);
+      if (km != null) bot.append(el('span', { class: 'card__dist', title: 'Distance from your live location' }, icon('near'), formatDist(km)));
+    }
+
+    card.append(top, mid, bot);
+    card.addEventListener('click', () => openDetail(p.id, { fly: true }));
+    card.addEventListener('mouseenter', () => setHoverPin(p.id, true));
+    card.addEventListener('mouseleave', () => setHoverPin(p.id, false));
+    card.addEventListener('focus', () => setHoverPin(p.id, true));
+    card.addEventListener('blur', () => setHoverPin(p.id, false));
+    return card;
+  }
+
+  function buildEmpty() {
+    const box = el('div', { class: 'empty' });
+    box.append(
+      el('div', { class: 'empty__ico', 'aria-hidden': 'true' }, '🍽️'),
+      el('h3', null, 'No spots match'),
+      el('p', null, 'Try a different search, or clear a filter — some places are closed on the selected day.')
+    );
+    const clear = el('button', { type: 'button', class: 'btn btn--ghost' }, 'Clear filters');
+    clear.addEventListener('click', clearFilters);
+    box.append(clear);
+    return box;
+  }
+
+  function renderList() {
+    if (!listEl) return;
+    const list = filteredPlaces();
+    updateListCount(list.length);
+    listEl.textContent = '';
+    if (!list.length) { listEl.append(buildEmpty()); return; }
+    const frag = document.createDocumentFragment();
+    list.forEach(p => frag.append(buildCard(p)));
+    listEl.append(frag);
+  }
+
+  function markSelectedCard() {
+    document.querySelectorAll('.card[data-id]').forEach(card => {
+      card.classList.toggle('is-selected', card.dataset.id === state.selectedId);
+    });
+  }
+
+  function setHoverPin(id, on) {
+    if (on) state.hoverId = id;
+    else if (state.hoverId === id) state.hoverId = null;
+    const m = markersById.get(id);
+    if (!m) return;
+    const node = m.getElement();
+    if (node) {
+      const wrap = node.querySelector('.pin-wrap');
+      if (wrap) wrap.classList.toggle('is-hover', !!on && id !== state.selectedId);
+      if (id !== state.selectedId) m.setZIndexOffset(on ? 1000 : 0);
+    }
+  }
+
+  /* ================================================================== */
+  /*  Finder UI                                                          */
+  /* ================================================================== */
+  function renderKindChips() {
+    if (!kindChipsEl) return;
+    kindChipsEl.textContent = '';
+    const counts = new Map();
+    places.forEach(p => counts.set(p.kind, (counts.get(p.kind) || 0) + 1));
+    const kinds = Array.from(counts.keys()).sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b));
+
+    const all = el('button', { type: 'button', class: 'chip', dataset: { kind: 'all' }, 'aria-pressed': state.kind === 'all' ? 'true' : 'false' },
+      el('span', null, 'All'), el('span', { class: 'chip__n' }, String(places.length)));
+    kindChipsEl.append(all);
+
+    kinds.forEach(k => {
+      const info = kindOf(k);
+      const b = el('button', { type: 'button', class: 'chip', dataset: { kind: k }, 'aria-pressed': state.kind === k ? 'true' : 'false' },
+        el('span', { 'aria-hidden': 'true' }, info.emoji),
+        el('span', null, k),
+        el('span', { class: 'chip__n' }, String(counts.get(k))));
+      kindChipsEl.append(b);
+    });
+
+    kindChipsEl.querySelectorAll('.chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const k = ch.dataset.kind || 'all';
+        if (state.kind === k) return;
+        state.kind = k;
+        refreshAfterFilter();
+      });
+    });
+  }
+
+  function renderDays() {
+    if (!daysEl) return;
+    daysEl.textContent = '';
+    WEEK.forEach(key => {
+      const isToday = inWindow && key === todayKey;
+      const active = key === state.day;
+      const hol = HOLIDAY[key];
+      const label = dayLong(key) + (hol ? ', ' + hol : '') + (isToday ? ', today' : '');
+      const btn = el('button', {
+        type: 'button',
+        class: 'day' + (isToday ? ' is-today' : '') + (active ? ' is-active' : ''),
+        'aria-pressed': active ? 'true' : 'false',
+        'aria-label': label,
+        title: dayLong(key) + (hol ? ' · ' + hol : ''),
+        dataset: { day: key }
+      },
+        el('span', { class: 'day__dow' }, isToday ? 'Today' : DOW[dateUTC(key).getUTCDay()]),
+        el('span', { class: 'day__num' }, String(dateUTC(key).getUTCDate()))
+      );
+      btn.addEventListener('click', () => selectDay(key));
+      daysEl.append(btn);
+    });
+  }
+
+  function updateDayHeader() {
+    if (!dayCapEl) return;
+    const key = state.day;
+    const hol = HOLIDAY[key];
+    const live = isLive();
+    let cap;
+    if (live) cap = 'Today · ' + dayShort(key) + (hol ? ' · ' + hol : '');
+    else if (!inWindow && key === WEEK[0]) cap = 'Showing ' + dayShort(key) + (hol ? ' · ' + hol : '');
+    else cap = 'Planning · ' + dayShort(key) + (hol ? ' · ' + hol : '');
+    dayCapEl.textContent = cap;
+
+    if (dayCountEl) {
+      if (live) dayCountEl.textContent = places.filter(p => statusFor(p).isOpenNow).length + ' open now';
+      else {
+        const openCount = places.filter(p => {
+          const rec = p.hours && p.hours[key];
+          return !!(rec && Array.isArray(rec.slots) && rec.slots.length);
+        }).length;
+        dayCountEl.textContent = openCount + ' open that day';
+      }
+    }
+    if (fallbackNoteEl) {
+      fallbackNoteEl.hidden = inWindow;
+      if (!inWindow) fallbackNoteEl.textContent = 'Hours data covers 26 Dec 2026 – 1 Jan 2027 — today (' + dayLong(todayKey) + ') is outside that week, so these are the holiday-week hours.';
+    }
+  }
+
+  function selectDay(key) {
+    if (WEEK.indexOf(key) === -1) return;
+    state.day = key;
+    state.userPickedDay = true;
+    renderDays();
+    updateDayHeader();
+    syncControls();
+    renderList();
+    renderPins();
+  }
+
+  function syncControls() {
+    if (openToggle) openToggle.setAttribute('aria-pressed', state.openOnly ? 'true' : 'false');
+    if (halalToggle) halalToggle.setAttribute('aria-pressed', state.halalOnly ? 'true' : 'false');
+    if (openToggleLabel) openToggleLabel.textContent = isLive() ? 'Open now' : 'Open ' + dayDowNum(state.day);
+    if (resetBtn) resetBtn.hidden = !hasFilters();
+    if (searchClear) searchClear.hidden = !state.query;
+    if (kindChipsEl) {
+      kindChipsEl.querySelectorAll('.chip').forEach(ch => {
+        const on = (ch.dataset.kind || 'all') === state.kind;
+        ch.classList.toggle('is-active', on);
+        ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    syncSortUI();
+  }
+
+  function syncSortUI() {
+    if (sortViral) {
+      const on = state.sort === 'viral';
+      sortViral.classList.toggle('is-active', on);
+      sortViral.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (sortNear) {
+      const on = state.sort === 'near';
+      sortNear.classList.toggle('is-active', on);
+      sortNear.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function refreshAfterFilter() {
+    syncControls();
+    if (listWrapEl && listWrapEl.scrollTop) listWrapEl.scrollTop = 0;
+    renderList();
+    renderPins();
+  }
+
+  function clearFilters() {
+    state.query = '';
+    state.kind = 'all';
+    state.openOnly = false;
+    state.halalOnly = false;
+    if (searchInput) searchInput.value = '';
+    refreshAfterFilter();
+  }
+
+  function setSort(mode) {
+    if (mode === 'viral') {
+      state.sort = 'viral';
+      syncSortUI();
+      renderList();
+      return;
+    }
+    if (geo.status === 'active') {
+      state.sort = 'near';
+      syncSortUI();
+      renderList();
+      return;
+    }
+    requestLocation({ thenSortNear: true });
+  }
+
+  function updateNowbar() {
+    const ln = state.london;
+    if (nowTextEl) nowTextEl.textContent = 'Now in London · ' + dayShort(ln.date) + ', ' + ln.hhmm;
+    if (brandNowEl) brandNowEl.textContent = dayShort(ln.date) + ' · ' + ln.hhmm;
+    if (nowTagEl) {
+      const h = HOLIDAY[ln.date];
+      nowTagEl.hidden = !h;
+      nowTagEl.textContent = h || '';
+    }
+  }
+
+  /* ================================================================== */
+  /*  Map: loading, tiles, pins, clusters, location marker               */
+  /* ================================================================== */
+  let leafletPromise = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => { s.remove(); reject(new Error('Failed to load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureLeaflet() {
+    if (window.L) return Promise.resolve(true);
+    if (leafletPromise) return leafletPromise;
+    const urls = [
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
+    ];
+    leafletPromise = (async () => {
+      for (const u of urls) {
+        try { await loadScript(u); if (window.L) return true; } catch (e) { /* try next */ }
+      }
+      return false;
+    })();
+    return leafletPromise;
+  }
+
+  function showMapLoading() {
+    const box = $('mapLoading');
+    if (!box) return;
+    box.hidden = false;
+    box.classList.remove('is-error');
+    box.textContent = '';
+    box.append(
+      el('div', { class: 'map-loading__pin', 'aria-hidden': 'true' }),
+      el('p', null, 'Pinning ' + places.length + ' spots on the map…')
+    );
+  }
+
+  function showMapFail() {
+    const box = $('mapLoading');
+    if (!box) return;
+    box.hidden = false;
+    box.classList.add('is-error');
+    box.textContent = '';
+    box.append(el('p', null, 'The map couldn’t load. It needs Leaflet from a CDN, so check your connection — the list and every place’s video still work.'));
+    const retry = el('button', { type: 'button', class: 'btn btn--primary' }, 'Try loading the map again');
+    retry.addEventListener('click', () => {
+      leafletPromise = null;
+      showMapLoading();
+      loadMap();
+    });
+    box.append(retry);
+  }
+
+  function loadMap() {
+    ensureLeaflet().then(ok => {
+      if (!ok) { showMapFail(); return; }
+      try {
+        initMap();
+      } catch (err) {
+        if (window.console) console.error(err);
+        if (map) { try { map.remove(); } catch (e) {} }
+        map = null; pinLayer = null; markersById.clear(); youMarker = null; accuracyCircle = null;
+        showMapFail();
+      }
+    });
+  }
+
+  function pinDom(p, flags) {
+    const info = kindOf(p.kind);
+    const lvl = clampLevel(p.priceLevel);
+    const wrap = el('div', {
+      class: 'pin-wrap g-' + info.group + (flags.closed ? ' is-closed' : '') + (flags.selected ? ' is-selected' : '') + (flags.hover ? ' is-hover' : '')
+    });
+    const tag = lvl > 0
+      ? el('span', { class: 'pin-tag', 'aria-hidden': 'true' },
+          el('span', { class: 'on' }, '£'.repeat(lvl)),
+          el('span', { class: 'off' }, '£'.repeat(4 - lvl)))
+      : el('span', { class: 'pin-tag pin-tag--na', 'aria-hidden': 'true' }, 'no price');
+    wrap.append(
+      el('div', { class: 'pin' }, el('span', { class: 'pin__ico', 'aria-hidden': 'true' }, info.emoji)),
+      tag
+    );
+    return wrap;
+  }
+  function pinIcon(p, flags) {
+    return L.divIcon({
+      className: 'pin-marker', html: pinDom(p, flags),
+      iconSize: [44, 64], iconAnchor: [22, 46],
+      tooltipAnchor: [0, -6]
+    });
+  }
+  function pinFlags(p) {
+    const st = statusFor(p);
+    return {
+      closed: st.isClosed === true,
+      selected: p.id === state.selectedId,
+      hover: p.id === state.hoverId
+    };
+  }
+  function pinAria(p) {
+    const st = statusFor(p);
+    return p.name + ', ' + p.area + ' — ' + p.kind + ', ' + st.pill + '. Price ' + (p.price || 'not listed') + '. Open details';
+  }
+  function statusSig(p) {
+    const st = statusFor(p);
+    return st.pill + '|' + st.tone + '|' + (st.isClosed ? '1' : '0');
+  }
+  function pinTooltip(p) {
+    const st = statusFor(p);
+    const tip = el('div', { class: 'pin-tip' });
+    const priceRow = el('p', { class: 'pin-tip__row' });
+    if (hasPrice(p)) priceRow.append(priceEl(p.priceLevel, 'price--sm'), el('span', null, p.price || 'Price not listed'));
+    else priceRow.append(priceNa());
+    tip.append(
+      el('p', { class: 'pin-tip__name' }, p.name),
+      el('p', { class: 'pin-tip__meta' }, p.area + ' · ' + p.kind),
+      priceRow,
+      el('p', { class: 'pin-tip__status t-' + st.tone }, st.pill),
+      el('p', { class: 'pin-tip__cta' }, 'Tap to watch on TikTok')
+    );
+    return tip;
+  }
+
+  function ensureMarkers() {
+    places.forEach(p => {
+      if (markersById.has(p.id)) return;
+      const m = L.marker([p.lat, p.lng], { icon: pinIcon(p, pinFlags(p)), keyboard: true, alt: p.name });
+      m.on('click', () => openDetail(p.id, { fly: false }));
+      m.on('add', () => {
+        const node = m.getElement();
+        if (!node) return;
+        node.setAttribute('aria-label', pinAria(p));
+        node.setAttribute('role', 'button');
+      });
+      /* offset lifts the tooltip (whose arrow points at the pin tip) clear of the 46px-tall pin head */
+      m.bindTooltip(pinTooltip(p), { direction: 'top', offset: [0, -52], opacity: 1, className: 'pin-tip-wrap', sticky: false });
+      markersById.set(p.id, m);
+    });
+  }
+
+  function clusterMarker(items) {
+    const n = items.length;
+    const size = n >= 20 ? 64 : n >= 10 ? 56 : 50;
+    const areas = new Set(items.map(p => p.area));
+    let label = 'spots';
+    if (areas.size === 1) {
+      const a = items[0].area || '';
+      if (a && a.length <= 10) label = a;
+    }
+    const hasOpen = items.some(p => statusFor(p).showOpen === true);
+    const node = el('div', {
+      class: 'cluster' + (hasOpen ? '' : ' is-quiet') + (n >= 20 ? ' cluster--xl' : n >= 10 ? ' cluster--lg' : ''),
+      'aria-hidden': 'true'
+    }, el('span', { class: 'cluster__n' }, String(n)), el('span', { class: 'cluster__l' }, label));
+
+    const lat = items.reduce((s, p) => s + p.lat, 0) / n;
+    const lng = items.reduce((s, p) => s + p.lng, 0) / n;
+    const m = L.marker([lat, lng], {
+      icon: L.divIcon({ className: 'cluster-marker', html: node, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
+      keyboard: true
+    });
+    m.on('add', () => {
+      const root = m.getElement();
+      if (!root) return;
+      root.setAttribute('role', 'button');
+      root.setAttribute('aria-label', n + ' spots' + (label !== 'spots' ? ' in ' + label : '') + (hasOpen ? '' : ' (closed on the chosen day)') + ' — zoom in');
+    });
+    m.on('click', () => {
+      if (!map) return;
+      const bounds = L.latLngBounds(items.map(p => [p.lat, p.lng]));
+      const z = map.getZoom();
+      if (z >= 17) { map.setView(bounds.getCenter(), 18); return; }
+      /* If fitting these places would barely zoom in (e.g. a cluster of everything when zoomed out),
+         step in two levels instead, so every tap gets noticeably closer. */
+      if (map.getBoundsZoom(bounds) <= z + 0.5) map.setView(bounds.getCenter(), Math.min(z + 2, 18));
+      else map.fitBounds(bounds, { padding: [70, 70], maxZoom: 17 });
+    });
+    return m;
+  }
+
+  function schedulePins() {
+    if (pinRenderQueued) return;
+    pinRenderQueued = true;
+    requestAnimationFrame(() => { pinRenderQueued = false; renderPins(); });
+  }
+
+  function renderPins() {
+    if (!map || !pinLayer || !window.L) return;
+    pinLayer.clearLayers();
+    const list = filteredPlaces();
+    if (!list.length) return;
+
+    const items = list.map(p => {
+      const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+      const st = statusFor(p);
+      return { p: p, x: pt.x, y: pt.y, rank: rankById.get(p.id) || 999, st: st };
+    });
+    const prio = (it) => it.p.id === state.selectedId ? 0 : (it.p.id === state.hoverId ? 1 : (it.st.showOpen === true ? 2 : (it.st.known ? 4 : 3)));
+    items.sort((a, b) => (prio(a) - prio(b)) || (a.rank - b.rank));
+
+    /* Tight cluster radius: keep nearby spots as individual pins wherever they fit */
+    const CLUSTER_R = 42;
+    const clusters = [];
+    for (const it of items) {
+      let best = null, bestD = Infinity;
+      for (const c of clusters) {
+        if (c.locked) continue;
+        const d = Math.hypot(c.cx - it.x, c.cy - it.y);
+        if (d < CLUSTER_R && d < bestD) { bestD = d; best = c; }
+      }
+      if (best) {
+        const count = best.items.length;
+        best.items.push(it.p);
+        best.cx = (best.cx * count + it.x) / (count + 1);
+        best.cy = (best.cy * count + it.y) / (count + 1);
+      } else {
+        clusters.push({ cx: it.x, cy: it.y, items: [it.p], locked: it.p.id === state.selectedId });
+      }
+    }
+
+    for (const c of clusters) {
+      if (c.items.length === 1) {
+        const p = c.items[0];
+        const m = markersById.get(p.id);
+        if (!m) continue;
+        m.setIcon(pinIcon(p, pinFlags(p)));
+        m.setTooltipContent(pinTooltip(p));
+        m._lastSig = statusSig(p);
+        pinLayer.addLayer(m);
+        m.setZIndexOffset(p.id === state.selectedId ? 2000 : (p.id === state.hoverId ? 1000 : 0));
+      } else {
+        pinLayer.addLayer(clusterMarker(c.items));
+      }
+    }
+  }
+
+  /* Rebuild every pin icon + tooltip without changing cluster membership (used by the ticker) */
+  function refreshPins() {
+    if (!map || !window.L) return;
+    for (const p of places) {
+      const m = markersById.get(p.id);
+      if (!m) continue;
+      const sig = statusSig(p);
+      if (m._lastSig === sig) continue;
+      m._lastSig = sig;
+      m.setIcon(pinIcon(p, pinFlags(p)));
+      m.setTooltipContent(pinTooltip(p));
+      m.setZIndexOffset(p.id === state.selectedId ? 2000 : (p.id === state.hoverId ? 1000 : 0));
+      const node = m.getElement();
+      if (node) {
+        node.setAttribute('aria-label', pinAria(p));
+        node.setAttribute('role', 'button');
+      }
+    }
+  }
+
+  function initMap() {
+    if (map || !window.L || !mapEl) return;
+    map = L.map(mapEl, { zoomControl: false, attributionControl: true, minZoom: 9, maxZoom: 18, worldCopyJump: false });
+    /* OpenStreetMap's standard raster tiles: free, no API key needed. Credit stays in the attribution control. */
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    /* A dedicated pane below the pins/clusters: the blue "you" dot can never cover a cluster number */
+    if (!map.getPane('youPane')) {
+      map.createPane('youPane');
+      map.getPane('youPane').style.zIndex = '450';
+    }
+    pinLayer = L.layerGroup().addTo(map);
+    ensureMarkers();
+    if (geoActive()) updateUserMarker(true);
+
+    /* Open on Soho / Covent Garden at zoom 14: places are individual pins and small clusters,
+       not one giant circle. Zoom out or tap a cluster to see more of London. */
+    map.setView(HOME_VIEW.center, HOME_VIEW.zoom);
+    map.on('zoomend moveend resize', schedulePins);
+    map.on('click', () => { if (legendPanel && !legendPanel.hidden) closeLegend(); });
+
+    const loading = $('mapLoading');
+    if (loading) loading.remove();
+    schedulePins();
+  }
+
+  /* ================================================================== */
+  /*  Live location (browser geolocation)                                */
+  /* ================================================================== */
+  function updateHint() {
+    if (hintEl) hintEl.hidden = hintGone || (msgEl ? !msgEl.hidden : false);
+  }
+
+  function showMapMsg(opts) {
+    if (!msgEl) return;
+    if (msgTimer) { clearTimeout(msgTimer); msgTimer = null; }
+    msgEl.textContent = '';
+    msgEl.hidden = false;
+    msgEl.className = 'map-msg map-msg--' + (opts.tone || 'info');
+    msgEl.append(el('span', { class: 'map-msg__ico', 'aria-hidden': 'true' }), el('span', { class: 'map-msg__txt' }, opts.text));
+    if (opts.actions && opts.actions.length) {
+      const acts = el('span', { class: 'map-msg__acts' });
+      opts.actions.forEach(a => {
+        const b = el('button', { type: 'button', class: 'map-msg__act' }, a.label);
+        b.addEventListener('click', () => { a.onClick(); });
+        acts.append(b);
+      });
+      msgEl.append(acts);
+    }
+    if (opts.dismissable !== false) {
+      const x = el('button', { type: 'button', class: 'map-msg__close', 'aria-label': 'Dismiss message' }, '×');
+      x.addEventListener('click', hideMapMsg);
+      msgEl.append(x);
+    }
+    updateHint();
+    if (opts.autoHide) msgTimer = setTimeout(hideMapMsg, opts.autoHide);
+  }
+
+  function hideMapMsg() {
+    if (msgTimer) { clearTimeout(msgTimer); msgTimer = null; }
+    if (!msgEl) return;
+    msgEl.hidden = true;
+    msgEl.textContent = '';
+    updateHint();
+  }
+
+  function updateLocateBtn() {
+    if (!locateBtn) return;
+    const busy = geo.status === 'requesting';
+    const active = geo.status === 'active';
+    const err = geo.status === 'denied' || geo.status === 'timeout' || geo.status === 'unavailable' || geo.status === 'error';
+    locateBtn.classList.toggle('is-busy', busy);
+    locateBtn.classList.toggle('is-active', active);
+    locateBtn.classList.toggle('is-error', err);
+    locateBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    let label = 'Show my live location';
+    if (busy) label = 'Finding your location…';
+    else if (active) label = 'Centre the map on my live location';
+    else if (geo.status === 'denied') label = 'Location was refused — tap to try again';
+    else if (err) label = 'Location unavailable — tap to try again';
+    else if (geo.status === 'unsupported') label = 'Live location is not supported by this browser';
+    locateBtn.setAttribute('aria-label', label);
+    locateBtn.title = label;
+  }
+
+  function removeUserMarker() {
+    if (youMarker) { try { youMarker.remove(); } catch (e) {} youMarker = null; }
+    if (accuracyCircle) { try { accuracyCircle.remove(); } catch (e) {} accuracyCircle = null; }
+  }
+
+  function updateUserMarker(recenter) {
+    if (!map || !window.L || !geoActive()) return;
+    const ll = [geo.lat, geo.lng];
+    const radius = Math.max(15, Number(geo.accuracy) || 30);
+    if (!youMarker) {
+      youMarker = L.marker(ll, {
+        icon: L.divIcon({
+          className: 'you-marker',
+          html: el('div', { class: 'you' }, el('span', { class: 'you__pulse' }), el('span', { class: 'you__dot' })),
+          iconSize: [40, 40], iconAnchor: [20, 20]
+        }),
+        interactive: false, keyboard: false, pane: 'youPane'
+      }).addTo(map);
+      accuracyCircle = L.circle(ll, {
+        radius: radius, color: '#1A73E8', weight: 1, opacity: 0.55,
+        fillColor: '#1A73E8', fillOpacity: 0.12, interactive: false
+      }).addTo(map);
+    } else {
+      youMarker.setLatLng(ll);
+      accuracyCircle.setLatLng(ll);
+      accuracyCircle.setRadius(radius);
+    }
+    if (recenter && map) map.flyTo(ll, Math.max(map.getZoom(), 14), { duration: 0.9 });
+  }
+
+  function onGeoSuccess(pos) {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy;
+    const first = geo.status !== 'active';
+    const prevLat = geo.lat, prevLng = geo.lng;
+    geo.status = 'active';
+    geo.lat = lat; geo.lng = lng; geo.accuracy = acc;
+    updateUserMarker(false);
+    updateLocateBtn();
+
+    let moved = first || (typeof prevLat === 'number' && distanceKm(prevLat, prevLng, lat, lng) > 0.008);
+
+    if (first) {
+      /* Location found: put the closest spots at the top of the list straight away */
+      geo.wantNear = false;
+      if (state.sort !== 'near') { state.sort = 'near'; syncSortUI(); }
+      moved = true;
+      const awayKm = distanceKm(lat, lng, LONDON.lat, LONDON.lng);
+      if (awayKm > 25) {
+        const km = Math.round(awayKm);
+        showMapMsg({
+          tone: 'info',
+          text: 'You’re about ' + km + ' km from central London. The list is sorted by nearest, and your live position is on the map.',
+          actions: [{ label: 'Show me', onClick: () => { hideMapMsg(); if (map) map.flyTo([lat, lng], 15, { duration: 0.8 }); } }],
+          dismissable: true
+        });
+      } else {
+        if (map) map.flyTo([lat, lng], Math.max(map.getZoom(), 14), { duration: 0.9 });
+        const accText = acc < 1000 ? 'within about ±' + Math.max(5, Math.round(acc)) + ' m' : 'within about ±' + (acc / 1000).toFixed(1) + ' km';
+        showMapMsg({ tone: 'ok', text: 'Live location on — nearest spots first (' + accText + ').', autoHide: 4500 });
+      }
+    } else if (geo.wantNear) {
+      geo.wantNear = false;
+      state.sort = 'near';
+      syncSortUI();
+      moved = true;
+      showMapMsg({ tone: 'ok', text: 'Nearest first — sorted by distance from where you are.', autoHide: 3000 });
+    }
+    if (moved) renderList();
+  }
+
+  function onGeoError(err) {
+    const code = err && typeof err.code === 'number' ? err.code : 0;
+    if (geo.watchId != null) {
+      try { navigator.geolocation.clearWatch(geo.watchId); } catch (e) {}
+      geo.watchId = null;
+    }
+    geo.wantNear = false;
+    const hadPosition = geoActive();
+    geo.status = code === 1 ? 'denied' : code === 3 ? 'timeout' : 'unavailable';
+    geo.lat = null; geo.lng = null; geo.accuracy = null;
+    removeUserMarker();
+    let reRender = hadPosition;
+    if (state.sort === 'near') { state.sort = 'viral'; syncSortUI(); reRender = true; }
+    updateLocateBtn();
+    if (reRender) renderList();
+
+    let text;
+    if (code === 1) {
+      text = 'Location permission was refused. Allow location for this page in your browser settings, then tap Try again.';
+      if (typeof window.isSecureContext === 'boolean' && !window.isSecureContext) text += ' On a phone, location also needs the page served over HTTPS.';
+    }
+    else if (code === 2) text = 'Your location isn’t available right now (no GPS or position signal).';
+    else if (code === 3) text = 'Finding your location took too long. Check that location is switched on, then try again.';
+    else text = 'Couldn’t get your location.';
+    showMapMsg({
+      tone: 'error', text: text,
+      actions: [{ label: 'Try again', onClick: () => requestLocation() }],
+      dismissable: true
+    });
+  }
+
+  function requestLocation(opts) {
+    opts = opts || {};
+    if (opts.thenSortNear) geo.wantNear = true;
+
+    if (!('geolocation' in navigator)) {
+      geo.wantNear = false;
+      geo.status = 'unsupported';
+      updateLocateBtn();
+      showMapMsg({ tone: 'error', text: 'This browser doesn’t support live location. You can still browse every spot on the map.', dismissable: true });
+      return;
+    }
+    if (geo.status === 'active') {
+      if (map) map.flyTo([geo.lat, geo.lng], Math.max(map.getZoom(), 15), { duration: 0.8 });
+      if (opts.thenSortNear) {
+        state.sort = 'near';
+        syncSortUI();
+        renderList();
+        showMapMsg({ tone: 'ok', text: 'Nearest first — sorted by distance from where you are.', autoHide: 3200 });
+      } else {
+        showMapMsg({ tone: 'ok', text: 'Centred on your live location.', autoHide: 2400 });
+      }
+      return;
+    }
+    if (geo.status === 'requesting') return;
+
+    geo.status = 'requesting';
+    updateLocateBtn();
+    showMapMsg({ tone: 'busy', text: 'Finding your location…', dismissable: false });
+    try {
+      const g = navigator.geolocation;
+      const geoOpts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 };
+      if (typeof g.watchPosition === 'function') {
+        geo.watchId = g.watchPosition(onGeoSuccess, onGeoError, geoOpts);
+      } else if (typeof g.getCurrentPosition === 'function') {
+        g.getCurrentPosition(onGeoSuccess, onGeoError, geoOpts);
+      } else {
+        throw new Error('unsupported');
+      }
+    } catch (err) {
+      onGeoError({ code: 2 });
+    }
+  }
+
+  /* ================================================================== */
+  /*  Detail dialog                                                      */
+  /* ================================================================== */
+  function firstGrapheme(str) {
+    const s = String(str || '').trim();
+    if (!s) return '•';
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)[Symbol.iterator]().next();
+        if (it && it.value && it.value.segment) {
+          const g = it.value.segment;
+          if (g.replace(INVISIBLE_RE, '').length) return g;
+        }
+      }
+    } catch (e) { /* fall through */ }
+    for (const ch of Array.from(s)) { if (ch.replace(INVISIBLE_RE, '').length) return ch; }
+    return '•';
+  }
+
+  function cleanUser(user) {
+    const s = String(user || '');
+    return s.replace(INVISIBLE_RE, '').length ? s : 'TikTok user';
+  }
+
+  function commentItem(c) {
+    const user = cleanUser(c.user);
+    const likes = Number(c.likes) || 0;
+    const li = el('li', { class: 'comment' });
+    li.append(el('span', { class: 'comment__av', 'aria-hidden': 'true' }, firstGrapheme(user)));
+    const bd = el('div', { class: 'comment__bd' });
+    const top = el('div', { class: 'comment__top' });
+    top.append(
+      el('span', { class: 'comment__user' }, user),
+      el('span', { class: 'comment__likes', title: full(likes) + ' likes' }, el('span', { 'aria-hidden': 'true' }, '♥'), compact(likes))
+    );
+    bd.append(top, el('p', { class: 'comment__text' }, c.text == null ? '' : String(c.text)));
+    li.append(bd);
+    return li;
+  }
+
+  function renderComments(wrap, sorted) {
+    wrap.textContent = '';
+    if (!sorted.length) {
+      wrap.append(el('p', { class: 'd-muted-p' }, 'No comments were included for this video.'));
+      return;
+    }
+    const limit = 5;
+    const shown = detailShowAll ? sorted : sorted.slice(0, limit);
+    const list = el('ul', { class: 'comments' });
+    shown.forEach(c => list.append(commentItem(c)));
+    wrap.append(list);
+    if (sorted.length > limit) {
+      const more = el('button', { type: 'button', class: 'more-btn', 'aria-expanded': detailShowAll ? 'true' : 'false' },
+        detailShowAll ? 'Show fewer comments' : 'Show all ' + sorted.length + ' comments');
+      more.addEventListener('click', () => {
+        detailShowAll = !detailShowAll;
+        renderComments(wrap, sorted);
+        const again = wrap.querySelector('.more-btn');
+        if (again) { try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); } }
+      });
+      wrap.append(more);
+    }
+  }
+
+  function buildHoursSection(p) {
+    const sec = el('section', { class: 'd-sec' });
+    sec.append(el('h3', { class: 'd-h3' }, 'Opening hours this week'));
+    if (!p.hours) {
+      sec.append(el('p', { class: 'd-muted-p' }, 'Opening hours weren’t listed on Google for 26 Dec 2026 – 1 Jan 2027 — call or check before you go.'));
+      return sec;
+    }
+    const table = el('table', { class: 'hours-table' });
+    table.append(el('caption', { class: 'sr-only' }, 'Opening hours for 26 December 2026 to 1 January 2027'));
+    const tbody = el('tbody');
+    WEEK.forEach(key => {
+      const rec = p.hours[key];
+      const tr = el('tr', { class: key === state.day ? 'is-active' : '' });
+      const th = el('th', { scope: 'row' }, dayShort(key));
+      if (HOLIDAY[key]) th.append(el('span', { class: 'hol' }, '· ' + HOLIDAY[key]));
+      if (inWindow && key === todayKey) th.append(el('span', { class: 'hours-today' }, 'today'));
+      const td = el('td');
+      if (!rec) {
+        td.textContent = 'Not listed';
+        td.className = 'is-missing';
+      } else {
+        const slots = (Array.isArray(rec.slots) ? rec.slots : []).slice().sort((a, b) => a[0] - b[0]);
+        const span = el('span', { class: slots.length ? '' : 'is-closed' }, slots.length ? slots.map(slotText).join(', ') : 'Closed');
+        if (rec.confirmed === false) span.append(el('sup', { class: 'star-mark', title: 'Holiday hours aren’t confirmed by Google and may differ' }, '*'));
+        td.append(span);
+      }
+      tr.append(th, td);
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    sec.append(table);
+    sec.append(el('p', { class: 'hours-note' }, '* Google hasn’t confirmed these holiday hours — they may differ. Hours are from Google Maps for 26 Dec 2026 – 1 Jan 2027; the highlighted row is the day selected on the map screen.'));
+    return sec;
+  }
+
+  /* ================================================================== */
+  /*  TikTok player: iframe, postMessage controls, error recovery        */
+  /* ================================================================== */
+  function createPlayerIframe(p) {
+    return el('iframe', {
+      src: p.tiktok.player + '?autoplay=1&loop=1&rel=0',
+      title: 'TikTok video by ' + p.tiktok.creator + ' of ' + p.name,
+      allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture',
+      allowfullscreen: true,
+      frameborder: '0'
+    });
+  }
+  function postToPlayer(type) {
+    if (!detailIframe) return;
+    const win = detailIframe.contentWindow;
+    if (!win) return;
+    try { win.postMessage({ type: type, 'x-tiktok-player': true }, TIKTOK_ORIGIN); } catch (e) { /* iframe gone */ }
+  }
+  function resetPlayerState() {
+    ttState.autoplayTries = 0;
+    ttState.userStarted = false;
+    ttState.muted = false;
+    ttState.overlay = null;
+    ttState.strip = null;
+  }
+  function removePlayerOverlay() {
+    if (ttState.overlay && ttState.overlay.parentNode) ttState.overlay.parentNode.removeChild(ttState.overlay);
+    ttState.overlay = null;
+  }
+  function removeMutedStrip() {
+    if (ttState.strip && ttState.strip.parentNode) ttState.strip.parentNode.removeChild(ttState.strip);
+    ttState.strip = null;
+  }
+  function clearPlayerNotices() { removePlayerOverlay(); removeMutedStrip(); }
+
+  /* Autoplay (code 3002) was blocked: start the video muted, then offer one-tap sound */
+  function showMutedStrip() {
+    if (!detailFrame || ttState.strip) return;
+    const strip = el('div', { class: 'tt-muted', role: 'status' });
+    const unmute = el('button', { type: 'button', class: 'tt-muted__btn', 'aria-label': 'Unmute the video and play with sound' }, 'Unmute');
+    unmute.addEventListener('click', () => {
+      removeMutedStrip();
+      ttState.muted = false;
+      ttState.userStarted = true;
+      postToPlayer('unMute');
+      postToPlayer('play');
+    });
+    const close = el('button', { type: 'button', class: 'tt-muted__close', 'aria-label': 'Dismiss autoplay notice' }, '×');
+    close.addEventListener('click', removeMutedStrip);
+    strip.append(el('span', { class: 'tt-muted__txt' }, 'Autoplay blocked — muted'), unmute, close);
+    detailFrame.append(strip);
+    ttState.strip = strip;
+  }
+
+  function retryPlayer() {
+    if (!detailFrame || !detailPlace) return;
+    clearPlayerNotices();
+    const old = detailFrame.querySelector('iframe');
+    const next = createPlayerIframe(detailPlace);
+    detailIframe = next;
+    if (old && old.parentNode === detailFrame) detailFrame.replaceChild(next, old);
+    else detailFrame.insertBefore(next, detailFrame.firstChild);
+    ttState.autoplayTries = 0;
+    ttState.userStarted = false;
+    ttState.muted = false;
+  }
+
+  function showPlayerOverlay(kind, code) {
+    if (!detailFrame || !detailPlace) return;
+    clearPlayerNotices();
+    let glyph = '!';
+    let title = 'Video couldn’t play';
+    let text = 'TikTok’s player refused to play this video here. Try again, or open it on TikTok.';
+    let primaryLabel = 'Try again';
+    let primaryAction = retryPlayer;
+    let codeLine = code ? 'TikTok player error ' + code : '';
+
+    if (kind === 'blocked') {
+      glyph = '▶';
+      title = 'Playback blocked';
+      text = 'Your browser is blocking playback of this video. Tap play to start it with sound.';
+      primaryLabel = 'Play video';
+      primaryAction = () => {
+        removePlayerOverlay();
+        ttState.userStarted = true;
+        ttState.muted = false;
+        postToPlayer('unMute');
+        postToPlayer('play');
+      };
+      codeLine = code ? 'TikTok player error ' + code + ' · autoplay blocked' : 'Autoplay blocked';
+    } else if (kind === 'rate') {
+      glyph = '⏳';
+      title = 'TikTok is busy';
+      text = 'TikTok is getting too many requests right now. Give it a moment and try again, or open the video in the TikTok app.';
+      codeLine = 'TikTok player error 2005';
+    }
+
+    const box = el('div', { class: 'tt-overlay', role: 'alert' });
+    box.append(
+      el('div', { class: 'tt-overlay__ico', 'aria-hidden': 'true' }, glyph),
+      el('p', { class: 'tt-overlay__title' }, title),
+      el('p', { class: 'tt-overlay__text' }, text)
+    );
+    const btns = el('div', { class: 'tt-overlay__btns' });
+    const primary = el('button', { type: 'button', class: 'tt-overlay__btn tt-overlay__btn--primary' }, primaryLabel);
+    primary.addEventListener('click', primaryAction);
+    btns.append(primary, el('a', { class: 'tt-overlay__btn', href: detailPlace.tiktok.url, target: '_blank', rel: 'noopener noreferrer' }, 'Open on TikTok'));
+    box.append(btns);
+    if (codeLine) box.append(el('p', { class: 'tt-overlay__code' }, codeLine));
+    detailFrame.append(box);
+    ttState.overlay = box;
+  }
+
+  function handlePlayerError(code, errorType) {
+    if (!detailPlace || !detailFrame) return;
+    const isAutoplay = code === 3002 || /autoplay/i.test(errorType || '');
+    if (isAutoplay) {
+      /* First refusal: try starting muted (allowed without a gesture), then offer Unmute */
+      if (!ttState.userStarted && ttState.autoplayTries < 1) {
+        ttState.autoplayTries = 1;
+        ttState.muted = true;
+        clearPlayerNotices();
+        postToPlayer('mute');
+        postToPlayer('play');
+        showMutedStrip();
+        return;
+      }
+      showPlayerOverlay('blocked', code || 3002);
+      return;
+    }
+    if (code === 2005) {
+      showPlayerOverlay('rate', 2005);
+      return;
+    }
+    if (window.console) console.warn('TikTok player error', code, errorType);
+    showPlayerOverlay('generic', code);
+  }
+
+  function onTikTokMessage(event) {
+    if (event.origin !== TIKTOK_ORIGIN) return;
+    if (!detailEl || detailEl.hidden || !detailEl.classList.contains('is-open') || !detailPlace) return;
+    if (!detailIframe || !detailIframe.contentWindow || event.source !== detailIframe.contentWindow) return;
+    let data = event.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (e) { return; }
+    }
+    if (!data || typeof data !== 'object') return;
+    if (data['x-tiktok-player'] !== true) return;
+    if (data.type === 'onPlayerError') {
+      let value = data.value;
+      if (typeof value === 'string') {
+        try { value = JSON.parse(value); } catch (e) { value = {}; }
+      }
+      if (!value || typeof value !== 'object') value = {};
+      const code = Number(value.errorCode) || 0;
+      const errorType = value.errorType == null ? '' : String(value.errorType);
+      handlePlayerError(code, errorType);
+    }
+  }
+
+  function buildDetail(p) {
+    const box = dialogEl;
+    if (!box) return;
+    const oldFrame = box.querySelector('iframe');
+    if (oldFrame) oldFrame.src = 'about:blank';
+    box.textContent = '';
+    detailIframe = null;
+    detailFrame = null;
+    detailStatusPill = null;
+    resetPlayerState();
+
+    const info = kindOf(p.kind);
+    const rank = rankById.get(p.id) || 1;
+
+    /* ---- Left: 9:16 TikTok player (autoplays when the place is pressed) ---- */
+    const videoCol = el('div', { class: 'detail-video g-' + info.group });
+    videoCol.append(el('span', { class: 'detail-video__tag' }, icon('play'), 'TikTok · ' + p.tiktok.creator));
+    const frame = el('div', { class: 'video-frame' });
+    detailFrame = frame;
+    const iframe = createPlayerIframe(p);
+    detailIframe = iframe;
+    frame.append(iframe);
+    videoCol.append(frame);
+
+    /* ---- Right: title, status, links, comments, hours ---- */
+    const bodyCol = el('div', { class: 'detail-body' });
+
+    const head = el('header', { class: 'd-head' });
+    head.append(el('div', { class: 'd-eyebrow' },
+      el('span', { class: 'rank-pill' }, icon('flame'), '#' + rank + ' most viral'),
+      el('span', { class: 'd-eyebrow__meta' }, p.area + ' · ' + p.kind)
+    ));
+    head.append(el('h2', { class: 'd-title', id: 'detailTitle' }, p.name));
+    head.append(el('p', { class: 'd-address' }, icon('pin'), el('span', null, p.address)));
+
+    const st = statusFor(p);
+    const statusRow = el('div', { class: 'd-statusrow' });
+    detailStatusPill = el('span', { class: 'pill' });
+    setPill(detailStatusPill, st);
+    statusRow.append(detailStatusPill);
+    statusRow.append(el('span', { class: 'd-inline' },
+      el('span', { class: 'star', 'aria-hidden': 'true' }, '★'),
+      el('b', null, Number(p.rating).toFixed(1)),
+      el('span', { class: 'muted' }, ' · ' + full(p.reviews) + ' Google reviews')
+    ));
+    if (hasPrice(p)) {
+      statusRow.append(el('span', { class: 'd-inline' },
+        priceEl(p.priceLevel),
+        el('b', { class: 'd-price-txt' }, p.price || 'Price not listed'),
+        el('span', { class: 'muted' }, p.priceNote ? ' · ' + p.priceNote : '')
+      ));
+    } else {
+      statusRow.append(priceNa());
+    }
+    head.append(statusRow);
+    if (st.unconfirmed) head.append(el('p', { class: 'd-warn' }, '* Holiday hours on this day aren’t confirmed by Google — they may differ.'));
+    bodyCol.append(head);
+
+    /* Primary links: Google Maps address + TikTok video, plus copy address */
+    const actions = el('div', { class: 'd-actions' });
+    actions.append(
+      el('a', { class: 'btn btn--primary', href: p.maps, target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), 'Open in Google Maps'),
+      el('a', { class: 'btn btn--ghost', href: p.tiktok.url, target: '_blank', rel: 'noopener noreferrer' }, icon('play'), 'Open TikTok video')
+    );
+    const copyBtn = el('button', { class: 'btn btn--ghost', type: 'button' }, icon('copy'), el('span', null, 'Copy address'));
+    let copyTimer = null;
+    copyBtn.addEventListener('click', () => {
+      const label = copyBtn.querySelector('span:last-child');
+      const done = () => {
+        if (copyTimer) clearTimeout(copyTimer);
+        if (label) label.textContent = 'Copied!';
+        copyBtn.classList.add('is-done');
+        copyTimer = setTimeout(() => {
+          if (label) label.textContent = 'Copy address';
+          copyBtn.classList.remove('is-done');
+        }, 1800);
+      };
+      const legacy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = p.address;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch (e) { if (label) label.textContent = 'Couldn’t copy'; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.address).then(done).catch(legacy);
+      } else legacy();
+    });
+    actions.append(copyBtn);
+    bodyCol.append(actions);
+
+    if (p.note) {
+      bodyCol.append(el('div', { class: 'd-note' },
+        el('span', { class: 'd-note__k' }, 'Good to know'),
+        el('p', { class: 'd-note__t' }, p.note)
+      ));
+    }
+    if (p.halal) {
+      bodyCol.append(el('div', { class: 'd-halal' },
+        el('span', { class: 'd-halal__k' }, 'Halal claim'),
+        el('p', { class: 'd-halal__t' }, p.halal)
+      ));
+    }
+
+    /* TikTok source card */
+    const tt = el('div', { class: 'tt-card' });
+    tt.append(
+      el('div', { class: 'tt-head' },
+        el('span', { class: 'tt-logo' }, icon('music')),
+        el('span', { class: 'tt-creator' }, p.tiktok.creator),
+        el('span', { class: 'tt-date' }, 'posted ' + postedDate(p.tiktok.posted))
+      ),
+      el('p', { class: 'tt-cap' }, p.tiktok.caption)
+    );
+    const ttStats = el('div', { class: 'tt-stats' });
+    ttStats.append(
+      el('span', { title: full(p.tiktok.views) + ' views' }, el('b', null, compact(p.tiktok.views)), 'views'),
+      el('span', { title: full(p.tiktok.likes) + ' likes' }, el('b', null, compact(p.tiktok.likes)), 'likes'),
+      el('span', { title: full(p.tiktok.commentCount) + ' comments' }, el('b', null, compact(p.tiktok.commentCount)), 'comments')
+    );
+    tt.append(ttStats);
+    bodyCol.append(tt);
+
+    /* What people say + top comments */
+    const sorted = (Array.isArray(p.comments) ? p.comments : []).slice().sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0));
+    const say = el('section', { class: 'd-sec' });
+    say.append(el('h3', { class: 'd-h3' }, 'What people are saying'));
+    if (p.peopleSay) say.append(el('p', { class: 'peoplesay' }, p.peopleSay));
+    say.append(el('div', { class: 'comments-head' },
+      el('h4', { class: 'd-h4' }, 'Top comments'),
+      el('span', { class: 'muted comments-head__n' }, full(p.tiktok.commentCount) + ' on TikTok')
+    ));
+    const commentsWrap = el('div', { class: 'comments-wrap' });
+    renderComments(commentsWrap, sorted);
+    say.append(commentsWrap);
+    bodyCol.append(say);
+
+    bodyCol.append(buildHoursSection(p));
+    bodyCol.append(el('p', { class: 'd-source' }, 'Video, captions, comments and stats are from TikTok. Rating, price, address and hours are from Google Maps (checked 26 Dec 2026). Not affiliated with TikTok or Google.'));
+
+    const closeBtn = el('button', { class: 'detail-close', type: 'button', 'aria-label': 'Close place details' }, icon('close'));
+    closeBtn.addEventListener('click', closeDetail);
+
+    box.append(closeBtn, videoCol, bodyCol);
+  }
+
+  function openDetail(id, opts) {
+    opts = opts || {};
+    const p = byId.get(id);
+    if (!p || !detailEl || !dialogEl) return;
+    if (detailCloseTimer) { clearTimeout(detailCloseTimer); detailCloseTimer = null; }
+
+    const wasShown = !detailEl.hidden && detailEl.classList.contains('is-open');
+    if (!wasShown) lastFocus = document.activeElement;
+    hintGone = true;
+    updateHint();
+    closeLegend();
+    if (msgEl && !msgEl.hidden) hideMapMsg();
+
+    const changed = detailPlace !== p;
+    state.selectedId = id;
+    detailPlace = p;
+    if (changed) detailShowAll = false;
+
+    buildDetail(p);
+    markSelectedCard();
+
+    detailEl.hidden = false;
+    document.body.classList.add('detail-open');
+    if (!wasShown) void detailEl.offsetWidth;
+    detailEl.classList.add('is-open');
+
+    const closeBtn = detailEl.querySelector('.detail-close');
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+
+    if (map) {
+      renderPins();
+      if (opts.fly) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
+    }
+  }
+
+  function closeDetail() {
+    if (!detailEl || detailEl.hidden) return;
+    detailEl.classList.remove('is-open');
+    const frame = detailEl.querySelector('iframe');
+    if (frame) frame.src = 'about:blank';
+    document.body.classList.remove('detail-open');
+    if (detailCloseTimer) clearTimeout(detailCloseTimer);
+    detailCloseTimer = setTimeout(() => {
+      detailEl.hidden = true;
+      if (dialogEl) dialogEl.textContent = '';
+      detailPlace = null; detailIframe = null; detailFrame = null; detailStatusPill = null;
+      resetPlayerState();
+      detailCloseTimer = null;
+    }, 230);
+
+    let target = lastFocus;
+    if (!target || !document.body.contains(target)) {
+      target = state.selectedId ? document.querySelector('.card[data-id="' + state.selectedId + '"]') : null;
+    }
+    lastFocus = null;
+    if (target && typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: false }); } catch (e) { try { target.focus(); } catch (e2) {} }
+    }
+  }
+
+  /* ================================================================== */
+  /*  Legend                                                             */
+  /* ================================================================== */
+  function closeLegend() {
+    if (!legendPanel || !legendBtn || legendPanel.hidden) return;
+    legendPanel.hidden = true;
+    legendBtn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleLegend() {
+    if (!legendPanel || !legendBtn) return;
+    const willOpen = legendPanel.hidden;
+    legendPanel.hidden = !willOpen;
+    legendBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  /* ================================================================== */
+  /*  Live ticker (every 30 s + when tab becomes visible again)           */
+  /* ================================================================== */
+  function refreshCardsLive() {
+    document.querySelectorAll('.card[data-id]').forEach(card => {
+      const p = byId.get(card.dataset.id);
+      if (!p) return;
+      const pill = card.querySelector('.pill');
+      if (pill) setPill(pill, statusFor(p));
+    });
+  }
+  function refreshDetailLive() {
+    if (!detailPlace || !detailStatusPill || !isLive()) return;
+    setPill(detailStatusPill, statusFor(detailPlace));
+  }
+
+  function tick() {
+    state.london = londonNow();
+    todayKey = state.london.date;
+    inWindow = WEEK.includes(todayKey);
+    updateNowbar();
+
+    let dayChanged = false;
+    if (!state.userPickedDay && inWindow && state.day !== todayKey) {
+      state.day = todayKey;
+      dayChanged = true;
+    }
+    if (dayChanged) {
+      renderDays();
+      updateDayHeader();
+      syncControls();
+      renderList();
+      renderPins();
+    }
+    if (isLive()) {
+      updateDayHeader();
+      refreshCardsLive();
+      refreshPins();
+      refreshDetailLive();
+    }
+  }
+
+  /* ================================================================== */
+  /*  Events                                                             */
+  /* ================================================================== */
+  function bindEvents() {
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        state.query = searchInput.value;
+        refreshAfterFilter();
+      });
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.query) {
+          e.preventDefault();
+          state.query = '';
+          searchInput.value = '';
+          refreshAfterFilter();
+        }
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', () => {
+        state.query = '';
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        refreshAfterFilter();
+      });
+    }
+    if (openToggle) {
+      openToggle.addEventListener('click', () => { state.openOnly = !state.openOnly; refreshAfterFilter(); });
+    }
+    if (halalToggle) {
+      halalToggle.addEventListener('click', () => { state.halalOnly = !state.halalOnly; refreshAfterFilter(); });
+    }
+    if (resetBtn) resetBtn.addEventListener('click', clearFilters);
+    if (sortViral) sortViral.addEventListener('click', () => setSort('viral'));
+    if (sortNear) sortNear.addEventListener('click', () => setSort('near'));
+    if (locateBtn) locateBtn.addEventListener('click', () => requestLocation());
+    if (allBtn) {
+      allBtn.addEventListener('click', () => {
+        if (!map) return;
+        /* Show every spot in London; tap the clusters that form to zoom back in */
+        map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { padding: [28, 28] });
+      });
+    }
+    if (zoomInBtn) zoomInBtn.addEventListener('click', () => { if (map) map.zoomIn(); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => { if (map) map.zoomOut(); });
+    if (legendBtn) legendBtn.addEventListener('click', toggleLegend);
+
+    document.addEventListener('pointerdown', (e) => {
+      if (legendPanel && !legendPanel.hidden && !(e.target && e.target.closest && e.target.closest('.map-legend'))) closeLegend();
+    });
+
+    if (detailEl) {
+      detailEl.addEventListener('click', (e) => { if (e.target === detailEl) closeDetail(); });
+    }
+
+    /* TikTok's player reports refusals (e.g. 2005 too many requests, 3002 autoplay blocked) via postMessage */
+    window.addEventListener('message', onTikTokMessage);
+
+    document.addEventListener('keydown', (e) => {
+      const detailOpen = detailEl && !detailEl.hidden && detailEl.classList.contains('is-open');
+      if (e.key === 'Escape') {
+        if (detailOpen) { e.preventDefault(); closeDetail(); return; }
+        if (legendPanel && !legendPanel.hidden) { closeLegend(); legendBtn.focus(); return; }
+        if (msgEl && !msgEl.hidden) { hideMapMsg(); return; }
+      }
+      if (e.key === 'Tab' && detailOpen) {
+        const nodes = detailEl.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])');
+        const list = [];
+        nodes.forEach(n => { if (n.tagName === 'IFRAME' || n.getClientRects().length) list.push(n); });
+        if (!list.length) return;
+        const first = list[0], last = list[list.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !detailEl.contains(active))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (map) map.invalidateSize(); }, 160);
+    });
+  }
+
+  /* ================================================================== */
+  /*  Boot                                                               */
+  /* ================================================================== */
+  function initUI() {
+    renderKindChips();
+    renderDays();
+    updateDayHeader();
+    syncControls();
+    updateNowbar();
+    updateLocateBtn();
+    updateHint();
+    renderList();
+    const lt = $('mapLoadingText');
+    if (lt) lt.textContent = 'Pinning ' + places.length + ' spots on the map…';
+  }
+
+  if (!rawPlaces.length) {
+    if (listEl) {
+      listEl.textContent = '';
+      listEl.append(el('div', { class: 'empty' },
+        el('div', { class: 'empty__ico', 'aria-hidden': 'true' }, '🍽️'),
+        el('h3', null, 'No places loaded'),
+        el('p', null, 'places.js didn’t load, so there are no spots to show here. Make sure it sits next to index.html.')));
+    }
+    const lt = $('mapLoadingText');
+    if (lt) lt.textContent = 'places.js didn’t load.';
+    return;
+  }
+
+  bindEvents();
+  initUI();
+  updateLocateBtn();
+  loadMap();
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
+</script>
+</body>
+</html>
