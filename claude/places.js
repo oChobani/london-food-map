@@ -46,40 +46,19 @@ window.PLACES = [
    }
   },
   "note": "The 2.5kg lasagne challenge must be booked ahead.",
-  "peopleSay": "People wanted a napkin and a cold drink, but lots said the lasagne looked cold or undercooked.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7612256214369438998",
-   "url": "https://www.tiktok.com/@kateovens/video/7612256214369438998",
-   "player": "https://www.tiktok.com/player/v1/7612256214369438998",
-   "creator": "@kateovens",
-   "caption": "2.5KG LASAGNE CHALLENGE IN LONDON 🍝 🇬🇧 In all fairness, with all the Parmesan cheese added… it was probs more like 2.7kg haha. So me and @tomspasta in Dalston, London - have come together to create this challenge. If you",
-   "views": 7300000,
-   "likes": 373700,
-   "commentCount": 3416,
-   "posted": "2026-03-01"
+   "id": "7607028025443552534",
+   "url": "https://www.tiktok.com/@mariastiglerr/video/7607028025443552534",
+   "player": "https://www.tiktok.com/player/v1/7607028025443552534",
+   "creator": "@mariastiglerr",
+   "caption": "Tom’s Pasta📍 is THE place for Italian food in Hackney.  Did I sell you at 3 courses for £29 because I hope I did. This offer, as far as I know, runs all the time. Yes, all the time. Meaning you can make going out for dinner in London affordable, who would’ve thought.  #tomspasta #hackney #wheretoeatinlondon #italianfoodlondon #cheapdinnerslondon ",
+   "views": 438400,
+   "likes": 28100,
+   "commentCount": 91,
+   "posted": "2026-02-15"
   },
-  "comments": [
-   {
-    "user": "🌼",
-    "likes": 41982,
-    "text": "it looks freezing cold"
-   },
-   {
-    "user": "Leanne",
-    "likes": 37970,
-    "text": "I thought it was frost and they give it frozen 😂"
-   },
-   {
-    "user": "Itiswhatitis",
-    "likes": 31552,
-    "text": "Girl it looks uncooked."
-   },
-   {
-    "user": "Sharnasfs",
-    "likes": 2037,
-    "text": "She did a good job but the whole time I was focused on her lash coming of 😂"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "eclectic",
@@ -841,7 +820,7 @@ window.PLACES = [
   "price": "£1–10",
   "priceLevel": 1,
   "priceNote": "Reported by 5 Google reviewers",
-  "halal": "A comment on the TikTok says halal",
+  "halal": "A comment on an earlier TikTok says halal",
   "maps": "https://www.google.com/maps?cid=7374440364000667475",
   "hours": {
    "2026-12-26": {
@@ -908,51 +887,20 @@ window.PLACES = [
     "confirmed": false
    }
   },
-  "note": "The video shows a one-off luxury burger, not the normal menu.",
-  "peopleSay": "People joked about the luxury pigeon burger. The place itself is known for very cheap shawarma.",
+  "note": "Known for very cheap shawarma and mixed grills.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7695134337393577219",
-   "url": "https://www.tiktok.com/@shawarmahutlondon/video/7695134337393577219",
-   "player": "https://www.tiktok.com/player/v1/7695134337393577219",
-   "creator": "@shawarmahutlondon",
-   "caption": "This Is The Most Expensive Burger In London?!!!",
-   "views": 1600000,
-   "likes": 52300,
-   "commentCount": 1750,
-   "posted": "2026-10-10"
+   "id": "7685451273943977238",
+   "url": "https://www.tiktok.com/@foodyfella_/video/7685451273943977238",
+   "player": "https://www.tiktok.com/player/v1/7685451273943977238",
+   "creator": "@foodyfella_",
+   "caption": "I tried Shawarma Hut in Elephant & Castle. The cheapest restaurant in the UK! 200 5p chicken shawarma wraps everyday which is insane to me 🔥 #food #restaurant #lebanese #viral #fyp ",
+   "views": 677200,
+   "likes": 84900,
+   "commentCount": 526,
+   "posted": "2026-09-14"
   },
-  "comments": [
-   {
-    "user": "Marcus Platrides",
-    "likes": 2498,
-    "text": "Pigeon might be from France but it was caught in Trafalgar Square"
-   },
-   {
-    "user": "sandrews994",
-    "likes": 2497,
-    "text": "“Let’s just put the 10 most expensive things we can find on a plate and tell people it’s ‘gourmet’ ts”"
-   },
-   {
-    "user": "KD",
-    "likes": 1709,
-    "text": "you could buy half a cow for that"
-   },
-   {
-    "user": "Muhammad Junaid Ali",
-    "likes": 530,
-    "text": "Where is the burger 🤣"
-   },
-   {
-    "user": "Peter007",
-    "likes": 89,
-    "text": "Even if I was a millionaire I still would not pay that price"
-   },
-   {
-    "user": "Junjun",
-    "likes": 64,
-    "text": "I didnt see the burger?"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "baklava",
@@ -1272,50 +1220,19 @@ window.PLACES = [
    }
   },
   "note": "Dishoom has several branches. The pin is the Covent Garden one; the video does not say which it is.",
-  "peopleSay": "All about the dice game: roll a six and the meal is free. One says you need the Dishoom keyring.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7637692249903484191",
-   "url": "https://www.tiktok.com/@ed.cooks/video/7637692249903484191",
-   "player": "https://www.tiktok.com/player/v1/7637692249903484191",
-   "creator": "@ed.cooks",
-   "caption": "rolling a dice for a free meal in london #dishoom",
-   "views": 1300000,
-   "likes": 61700,
-   "commentCount": 125,
-   "posted": "2026-05-09"
+   "id": "7708105169938009364",
+   "url": "https://www.tiktok.com/@insta.noodls/video/7708105169938009364",
+   "player": "https://www.tiktok.com/player/v1/7708105169938009364",
+   "creator": "@insta.noodls",
+   "caption": "Trying the most famous Indian food in London ⬇️ @Dishoom  #london #dishoom #indianfood #foodie #eating",
+   "views": 450800,
+   "likes": 27800,
+   "commentCount": 291,
+   "posted": "2026-11-14"
   },
-  "comments": [
-   {
-    "user": "TTP",
-    "likes": 2645,
-    "text": "Why do people think rolling a 5 is close to rolling a 6 on dice ? Rolling a 2 would be the exact same 😂"
-   },
-   {
-    "user": "nutshell | pro commenter",
-    "likes": 2286,
-    "text": "don’t mean to brag but…."
-   },
-   {
-    "user": "Polly - Boy Mum 🩵",
-    "likes": 1326,
-    "text": "Did you check there was a 6 on the dice 🤣"
-   },
-   {
-    "user": "wewlad6969",
-    "likes": 128,
-    "text": "kind of smart because you might order more expensive stuff if you think it might be free"
-   },
-   {
-    "user": "husna",
-    "likes": 64,
-    "text": "it should be free, Dishoom is not worth paying for 😒"
-   },
-   {
-    "user": "naomi ;)",
-    "likes": 19,
-    "text": "Thi is good marketing af"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "cheesewheel",
@@ -1650,50 +1567,19 @@ window.PLACES = [
    }
   },
   "note": "Ask for it well done if you do not like pink.",
-  "peopleSay": "Big argument over how pink the burger is. Some also balk at paying £26.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7603816902359567638",
-   "url": "https://www.tiktok.com/@charliebetts_/video/7603816902359567638",
-   "player": "https://www.tiktok.com/player/v1/7603816902359567638",
-   "creator": "@charliebetts_",
-   "caption": "this is defo up there #burger #londonburger #bleeckerburger #beefburger #housewater",
-   "views": 1100000,
-   "likes": 76400,
-   "commentCount": 1077,
-   "posted": "2026-02-06"
+   "id": "7668382912030592287",
+   "url": "https://www.tiktok.com/@kalanighosthunter/video/7668382912030592287",
+   "player": "https://www.tiktok.com/player/v1/7668382912030592287",
+   "creator": "@kalanighosthunter",
+   "caption": "Americans try the Worlds BEST burger ( London- Bleecker Burger)",
+   "views": 496800,
+   "likes": 19500,
+   "commentCount": 850,
+   "posted": "2026-07-30"
   },
-  "comments": [
-   {
-    "user": "Dylan",
-    "likes": 1220,
-    "text": "A tie under a tie, impressive..!"
-   },
-   {
-    "user": "Kdot",
-    "likes": 1166,
-    "text": "That burger is raw my guy"
-   },
-   {
-    "user": "Naz",
-    "likes": 988,
-    "text": "That’s not rare, thats raw! Omg"
-   },
-   {
-    "user": "Lec",
-    "likes": 739,
-    "text": "I love my steak rare but I really struggle with a pink burger. I know I shouldn’t but my brain can’t compute it."
-   },
-   {
-    "user": "punchylynchy",
-    "likes": 365,
-    "text": "TWENTY. SIX. POUNDS. For a raw burger and not a hint of a smile."
-   },
-   {
-    "user": "Jennifer Conally",
-    "likes": 321,
-    "text": "Burger is raw"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "shrimp",
@@ -1902,50 +1788,19 @@ window.PLACES = [
    }
   },
   "note": "Expect a queue. A Google reviewer waited about 40 minutes.",
-  "peopleSay": "People found the staff cutting the beef with scissors at the table funny and a bit awkward.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7605353857283067158",
-   "url": "https://www.tiktok.com/@charliebetts_/video/7605353857283067158",
-   "player": "https://www.tiktok.com/player/v1/7605353857283067158",
-   "creator": "@charliebetts_",
-   "caption": "the noodle inn was noodling fr #noodleinn #soholondon #sohofood #asianfoodlondon",
-   "views": 876000,
-   "likes": 67400,
-   "commentCount": 613,
-   "posted": "2026-02-10"
+   "id": "7661599823551794465",
+   "url": "https://www.tiktok.com/@halalfoodlondon/video/7661599823551794465",
+   "player": "https://www.tiktok.com/player/v1/7661599823551794465",
+   "creator": "@halalfoodlondon",
+   "caption": "NOODLES 😍 from @@Noodle Inn who have recently changed their processes so the food at ALL branches is halal-friendly 🥳  We visited their Liverpool Street branch which was so nice and had lots of seating including outdoors! We ordered: - Deep fried spring rolls - Deep fried popcorn chicken - Deep fried wonton - Deep fried crinkle potato - Okra with garlic soy sauce  - Chilli oil spill wonton - Braised beef Chinese style burger - Pan fried with minced beef - Oil spill biang biang with braised beef - Braised chicken 3 in 1 - Noodles with beef curry - Knife cut noodles with crispy duck - Noodle soup with beef short rib - Lychee & bayberry juice - Passionfruit sugarcane juice Everything here was SO GOOD! My faves were the chilli oil spill wontons, popcorn chicken, crinkle potato, oil spill biang biang with braised beef, noodle soup and their sugarcane juices 🤤  You have to check them out! 🍴: All food is halal and they are @Halal Friendly List certified! Alcohol on site 📍: Soho, Covent Garden, Liverpool Street 💷: £15-£25pp 📱: Download the Halal Friendly List app now on the App Store & Google play to see full info for this brand & many others! Link in bio  #halalfoodlondon #noodleinn #london",
+   "views": 231500,
+   "likes": 12600,
+   "commentCount": 53,
+   "posted": "2026-07-12"
   },
-  "comments": [
-   {
-    "user": "Mandy Stroud",
-    "likes": 5090,
-    "text": "are u guys in the que YES!! 🤣🤣🤣"
-   },
-   {
-    "user": "AL",
-    "likes": 2926,
-    "text": "A very awkward charliebetts today 😂"
-   },
-   {
-    "user": "Iona Bonnie",
-    "likes": 1639,
-    "text": "I feel it’s giving, overstimulated 😂"
-   },
-   {
-    "user": "🤍 H A Y 🤍",
-    "likes": 549,
-    "text": "Them noodles are like lasagna sheets 😂"
-   },
-   {
-    "user": "Emma Johnston",
-    "likes": 242,
-    "text": "“They just went in, but where did they go” I’m gonna guess inside, but could be wrong 😂😂💀💀"
-   },
-   {
-    "user": "Sasuke",
-    "likes": 142,
-    "text": "You good bro ? You seemed a bit stressed"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "hungry",
@@ -1955,7 +1810,7 @@ window.PLACES = [
   "address": "426 Katherine Rd, London E7 8NP",
   "lat": 51.54355,
   "lng": 0.03641,
-  "rating": 3.0,
+  "rating": 3,
   "reviews": 25,
   "price": "£10–20",
   "priceLevel": 2,
@@ -2080,40 +1935,19 @@ window.PLACES = [
    }
   },
   "note": null,
-  "peopleSay": "Everyone sides with the woman who took the free crumble. They say it looks that good.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7626069272686562582",
-   "url": "https://www.tiktok.com/@camdenmarket/video/7626069272686562582",
-   "player": "https://www.tiktok.com/player/v1/7626069272686562582",
-   "creator": "@camdenmarket",
-   "caption": "She didn’t really ruin the video, we just wanted another Easter Crumble🤭😋 @Humble Crumble #london #camden #foodies #sweettreats #desserts",
-   "views": 618600,
-   "likes": 37800,
-   "commentCount": 32,
-   "posted": "2026-04-07"
+   "id": "7712971086475857174",
+   "url": "https://www.tiktok.com/@makethestop/video/7712971086475857174",
+   "player": "https://www.tiktok.com/player/v1/7712971086475857174",
+   "creator": "@makethestop",
+   "caption": "New @Humble Crumble Crumble Alert🍫🍎🌟 10/10, will always come back #humblecrumble #londondessert #londonfood #winterlondon #london  ",
+   "views": 139500,
+   "likes": 5326,
+   "commentCount": 40,
+   "posted": "2026-11-27"
   },
-  "comments": [
-   {
-    "user": "Karma_FX",
-    "likes": 3260,
-    "text": "yeah TBF if someone offered me that I'm taking it also 😂"
-   },
-   {
-    "user": "Two Tickets, One Journey ✈️🌎",
-    "likes": 2399,
-    "text": "I mean she's valid 😂"
-   },
-   {
-    "user": "Amina",
-    "likes": 139,
-    "text": "I would’ve taken it too!"
-   },
-   {
-    "user": "Adil Musa",
-    "likes": 4,
-    "text": "so gooddd"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "fortitude",
@@ -2448,50 +2282,19 @@ window.PLACES = [
    }
   },
   "note": null,
-  "peopleSay": "The beef shin ragu is the favourite. A few miss the old prices or wanted more salt.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7632984364510366998",
-   "url": "https://www.tiktok.com/@jamesdimitritieats/video/7632984364510366998",
-   "player": "https://www.tiktok.com/player/v1/7632984364510366998",
-   "creator": "@jamesdimitritieats",
-   "caption": "🍝🍝🍝 Padella, Soho.",
-   "views": 571700,
-   "likes": 52700,
-   "commentCount": 90,
-   "posted": "2026-04-26"
+   "id": "7404406216228687137",
+   "url": "https://www.tiktok.com/@dinewithnadia/video/7404406216228687137",
+   "player": "https://www.tiktok.com/player/v1/7404406216228687137",
+   "creator": "@dinewithnadia",
+   "caption": "If you search for top pasta restaurants in London, Padella is sure to be on that list 🏆 As well as being delicious, this cult favourite is also extremely affordable with pasta dishes ranging from £9.50-£16.50 💷 it’s no wonder its been awarded a Michelin Bib Gourmand! I visited the Shoreditch location but they also have a location right outside Borough Market 📍 Invite #londonfoodies #londoneats #londonfood #londonfoodspots #londonfoodguide #londonhotspots #londonfoodie #michelinbibgourmand ",
+   "views": 207300,
+   "likes": 9783,
+   "commentCount": 63,
+   "posted": "2024-08-18"
   },
-  "comments": [
-   {
-    "user": "ricburke947",
-    "likes": 1000,
-    "text": "Love Padella. The shin beef ragu…I could cry."
-   },
-   {
-    "user": "jen",
-    "likes": 321,
-    "text": "Agree - Padella is the best. I remember the days when it was sooo cheap too"
-   },
-   {
-    "user": "Mango",
-    "likes": 221,
-    "text": "Christ that actually looks rlly good"
-   },
-   {
-    "user": "Andrei Gugiuman",
-    "likes": 34,
-    "text": "One of the Best pasta in London ! Simple , straight one point !"
-   },
-   {
-    "user": "Rachel | London food",
-    "likes": 20,
-    "text": "Padella is just so good!😍"
-   },
-   {
-    "user": "zainabb076",
-    "likes": 18,
-    "text": "I found their dishes to be lacking salt and hence tasteless 😭😭 maybe I had bad batch or something"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "george",
@@ -4215,50 +4018,19 @@ window.PLACES = [
    }
   },
   "note": "Very rich, so share one.",
-  "peopleSay": "The messy cup splits people. Some love the cake, others say it is overrated with slow service.",
+  "peopleSay": "",
   "tiktok": {
-   "id": "7702393453329616150",
-   "url": "https://www.tiktok.com/@dinewithfari/video/7702393453329616150",
-   "player": "https://www.tiktok.com/player/v1/7702393453329616150",
-   "creator": "@dinewithfari",
-   "caption": "Hot chocolate in London but x10 Even for me, my sweet tooth has a limit but couldn’t help but try @italianbearchocolate as it’s the season for it! I don’t think you get a richer mug of chocolate than this. I lasted half ",
-   "views": 199300,
-   "likes": 8914,
-   "commentCount": 58,
-   "posted": "2026-10-30"
+   "id": "7667964612314189078",
+   "url": "https://www.tiktok.com/@niallsinnott17/video/7667964612314189078",
+   "player": "https://www.tiktok.com/player/v1/7667964612314189078",
+   "creator": "@niallsinnott17",
+   "caption": "Italian Bear Chocolate, London📍#london #viralfood #chocolate #fyp @italianbearchocolate ",
+   "views": 5700000,
+   "likes": 660700,
+   "commentCount": 3261,
+   "posted": "2026-07-29"
   },
-  "comments": [
-   {
-    "user": "Debi",
-    "likes": 252,
-    "text": "I can’t tolerate the cup being messy but that’s a me problem😂"
-   },
-   {
-    "user": "m",
-    "likes": 108,
-    "text": "genyash 💔💔"
-   },
-   {
-    "user": ".",
-    "likes": 32,
-    "text": "I hated it when I went it's not that nice and you have to wait ages for service"
-   },
-   {
-    "user": "hani",
-    "likes": 30,
-    "text": "Their cake is my FAVOURITE"
-   },
-   {
-    "user": "𝐓𝐡𝐞 𝐏𝐞𝐫𝐬𝐢𝐚𝐧 🛩️",
-    "likes": 6,
-    "text": "Place is overrated"
-   },
-   {
-    "user": "Jodie Saul 🍓🍭",
-    "likes": 3,
-    "text": "That chocolate cake looks so unreal 😍😍"
-   }
-  ]
+  "comments": []
  },
  {
   "id": "zula",
@@ -4394,7 +4166,7 @@ window.PLACES = [
   "address": "360 Winchelsea Rd, London E7 0AQ",
   "lat": 51.55489,
   "lng": 0.01949,
-  "rating": 5.0,
+  "rating": 5,
   "reviews": 25,
   "price": "£10–20",
   "priceLevel": 2,

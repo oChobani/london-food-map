@@ -39,12 +39,14 @@ h1,h2,h3,p{margin:0}
 .pin.live{background:var(--sun);color:var(--ink)}
 .pin.fam{background:#fff;color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 0 0 1.5px var(--ink),0 2px 6px #0f1c4d40}
 .pin.fam::after{box-shadow:1.5px 1.5px 0 var(--ink)}.pin.fam.low::after{box-shadow:-1.5px -1.5px 0 var(--ink)}
-.pin.fam.hal{background:var(--open);color:#fff}
-.pin.on{transform:scale(1.2);background:var(--ink);color:#fff}
+.pin.fam.top{background:#e9f4ff;font-weight:800}
+.pin.fam.hal,.pin.fam.top.hal{background:var(--open);color:#fff}
+.pin.on,.pin.fam.on,.pin.fam.top.on{transform:scale(1.2);background:var(--ink);color:#fff}
 .pin.hop{animation:hop .5s}
 @keyframes hop{40%{transform:translateY(-10px) scale(1.1)}}
 .leaflet-marker-icon:focus-visible{outline:none}.leaflet-marker-icon:focus-visible .pin{outline:3px solid var(--ink);outline-offset:3px}
 .dot{position:relative;width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #fff,0 2px 5px #0f1c4d66}.dot::before{content:"";position:absolute;inset:-7px}
+.dot.tiny{width:8px;height:8px;margin:3px;box-shadow:0 0 0 1.5px #fff}
 .dot.live{background:var(--sun);box-shadow:0 0 0 2px var(--ink)}.dot.hal{background:var(--open)}
 #rows .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px 6px;font-weight:700}#rows .head small{font-weight:500;opacity:.75}
 .new{background:var(--rasp);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px}
@@ -210,16 +212,17 @@ h1,h2,h3,p{margin:0}
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="places.js"></script>
 <script src="chains.js"></script>
+<script src="known.js"></script>
 <script>
 {
 const P=window.PLACES||[],$=i=>document.getElementById(i),wide=matchMedia('(min-width:900px)');
-const KINDS=[['Sweet','🍰',['Dessert','Bakery','Hot chocolate']],['Noodles & pasta','🍜',['Noodles','Pasta']],['Burgers & meat','🍔',['Burgers','Steak','Shawarma','Soul food','Sandwiches','Diner']]];
-const C=(window.CHAIN_SPOTS||[]).map(c=>({...c,fam:1,name:c.chain,area:c.branch})),CHAINS=[...new Set(C.map(c=>c.chain))];
-const norm=s=>s.toLowerCase().replace(/['’]/g,''),find=id=>P.find(x=>x.id===id)||C.find(x=>x.id===id)||T.find(x=>x.id===id);
+const KINDS=[['Sweet','🍰',['Dessert','Bakery','Hot chocolate']],['Noodles & pasta','🍜',['Noodles','Pasta']],['Burgers & meat','🍔',['Burgers','Steak','Shawarma','Soul food','Sandwiches','Diner']],['Cafes','☕',['Cafe','Bakery','Hot chocolate']]];
+const KS=(window.KNOWN_SPOTS||[]).map(c=>({...c,fam:1})),K=KS.filter(c=>!c.chain).map(c=>({...c,known:1})),C=[...(window.CHAIN_SPOTS||[]).map(c=>({...c,fam:1,name:c.chain,area:c.branch})),...KS.filter(c=>c.chain)].sort((a,b)=>a.chain.localeCompare(b.chain)),CHAINS=[...new Set(C.map(c=>c.chain))];
+const norm=s=>s.toLowerCase().replace(/['’]/g,''),find=id=>P.find(x=>x.id===id)||K.find(x=>x.id===id)||C.find(x=>x.id===id)||T.find(x=>x.id===id);
 let T=[],liveAt=null,seen=null;
 const D0='2026-12-26',DAYS=[...Array(7)].map((_,i)=>new Date(Date.UTC(2026,11,26+i)).toISOString().slice(0,10));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const S={q:'',open:false,halal:false,saved:false,price:0,kind:-1,viral:true,fam:true,live:true,moreLive:false,chain:'',all:false,sort:'viral',when:null,me:null,sel:null,kept:new Set(store.get('kept',[]))};
+const S={q:'',open:false,halal:false,saved:false,price:0,kind:-1,viral:true,fam:true,chains:false,live:true,moreLive:false,chain:'',all:false,sort:'viral',when:null,me:null,sel:null,kept:new Set(store.get('kept',[]))};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const add=(e,...k)=>{e.append(...k.filter(Boolean));return e};
 const short=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e3?Math.round(n/1e3)+'K':''+n;
@@ -255,21 +258,26 @@ function shown(){
   &&w.every(x=>norm(`${p.name} ${p.area} ${p.kind} ${p.address} ${p.halal?'halal':''} ${p.tiktok.caption}`).includes(x)));
  const by={viral:(a,b)=>b.tiktok.views-a.tiktok.views,near:(a,b)=>metres(a)-metres(b),cheap:(a,b)=>(a.priceLevel||9)-(b.priceLevel||9)||b.tiktok.views-a.tiktok.views};
  return L.sort(by[S.sort])}
-/* famous chains: hidden by the open and price filters, because we do not know those for them */
+/* famous spots and chains: hidden by the open and price filters, because we do not know those for them */
 function famous(){
- if(!S.fam||S.open||S.price)return[];const w=norm(S.q).split(/\s+/).filter(Boolean),k=c=>c.kind==='Dessert'?0:c.kind==='Noodles'?1:2;
- const L=C.filter(c=>(!S.chain||c.chain===S.chain)&&(!S.halal||c.halal==='yes')&&(!S.saved||S.kept.has(c.id))&&(S.kind<0||k(c)===S.kind)&&w.every(x=>norm(`${c.name} ${c.area} ${c.kind} ${c.address||''} ${c.halal==='yes'?'halal':''}`).includes(x)));
- return near()?L.sort((a,b)=>metres(a)-metres(b)):L}
+ if(S.open||S.price||(!S.fam&&!S.chains&&!S.chain))return[];const w=norm(S.q).split(/\s+/).filter(Boolean),k=c=>c.kind==='Dessert'?0:c.kind==='Noodles'?1:2,kind=c=>S.kind<0||KINDS[S.kind][2].includes(c.kind)||(!c.known&&!c.key&&k(c)===S.kind);
+ const L=(S.chain?C:[...(S.fam?K:[]),...(S.chains||S.q&&S.fam?C:[])]).filter(c=>(!S.chain||c.chain===S.chain)&&(!S.halal||c.halal==='yes')&&(!S.saved||S.kept.has(c.id))&&kind(c)&&w.every(x=>norm(`${c.name} ${c.area} ${c.kind} ${c.address||''} ${c.halal==='yes'?'halal':''}`).includes(x)));
+ return near()?L.sort((a,b)=>metres(a)-metres(b)):L.sort((a,b)=>(b.known||0)-(a.known||0)||(b.tiktok?.views||0)-(a.tiktok?.views||0))}
 
 /* trending now: live.json is rewritten by scrape.mjs. Its text comes from strangers, so check every field and only ever use textContent. */
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+(m<90?' hour ago':' hours ago'):Math.round(m/1440)+(m<2160?' day ago':' days ago')};
+/* the scraper keeps the newest list on the "live" branch. GitHub's API is freshest, the raw file is the backup, and the copy next to this page is the last resort. */
+const REPO='oChobani/london-food-map',FEEDS=[['https://api.github.com/repos/'+REPO+'/contents/live.json?ref=live',{headers:{Accept:'application/vnd.github.raw+json'}}],['https://raw.githubusercontent.com/'+REPO+'/live/live.json',{}],['live.json',{cache:'no-store'}]];
+async function feed(){for(const[u,o]of FEEDS)try{const r=await fetch(u,o);if(r.ok){const j=await r.json();if(Array.isArray(j.videos))return j}}catch{}return null}
+const clip=(v,at)=>({player:'https://www.tiktok.com/player/v1/'+v.id,url:`https://www.tiktok.com/@${v.creator}/video/${v.id}`,creator:'@'+v.creator,views:+v.views||0,likes:+v.likes||0,commentCount:+v.comments||0,caption:typeof v.caption==='string'?v.caption.slice(0,500):'',posted:Date.parse(v.posted)||at}),okClip=v=>/^\d{10,25}$/.test(v?.id)&&/^[\w.]{1,40}$/.test(v.creator);
 async function loadLive(){try{
- const r=await fetch('live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json(),str=(x,n)=>typeof x==='string'?x.slice(0,n):'',num=x=>Number.isFinite(+x)?+x:0,at=Date.parse(j.updated);if(!Array.isArray(j.videos)||!at||at===liveAt)return;
+ const j=await feed();if(!j)return;const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',num=x=>Number.isFinite(+x)?+x:0,at=Date.parse(j.updated);if(!Array.isArray(j.videos)||!at||at===liveAt)return;
  const old=seen||new Set(store.get('seenLive',[])),first=!old.size;
- T=j.videos.filter(v=>/^\d{10,25}$/.test(v?.id)&&/^[\w.]{1,40}$/.test(v.creator)).slice(0,40).map(v=>{const q=v.place,ok=q&&Math.abs(q.lat-51.5)<.4&&Math.abs(q.lng+.1)<.6,cap=str(v.caption,500),clean=cap.replace(/#\S+/g,'').replace(/\s+/g,' ').trim();
-  return{id:'t'+v.id,live:1,name:ok?str(q.name,80):(clean||'@'+v.creator).slice(0,70),found:!!ok,area:ok?str(q.address,140):'',address:ok?str(q.address,140):'',lat:ok?+q.lat:null,lng:ok?+q.lng:null,maps:ok?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(str(q.name,80)+' '+str(q.address,140)):null,halal:v.halal===true,cap,isNew:!first&&!old.has(v.id),
-   tiktok:{player:'https://www.tiktok.com/player/v1/'+v.id,url:`https://www.tiktok.com/@${v.creator}/video/${v.id}`,creator:'@'+v.creator,views:num(v.views),likes:num(v.likes),commentCount:num(v.comments),posted:Date.parse(v.posted)||at}}});
- seen=old;store.set('seenLive',[...new Set([...T.map(t=>t.id.slice(1)),...old])].slice(0,400));liveAt=at;const n=T.filter(t=>t.isNew).length;if(n)toast(n===1?'1 new trending video just came in.':n+' new trending videos just came in.');draw();if(/^#t\d+$/.test(location.hash)&&!S.sel)open(location.hash.slice(1),true)}catch{}}
+ for(const c of[...K,...C])if(c.key){const v=j.picks?.[c.key];if(okClip(v))c.tiktok=clip(v,at)}
+ T=j.videos.filter(okClip).slice(0,50).map(v=>{const q=v.place,ok=q&&Math.abs(q.lat-51.5)<.4&&Math.abs(q.lng+.1)<.6,cap=str(v.caption,500),clean=cap.replace(/#\S+/g,'').replace(/\s+/g,' ').trim();
+  return{id:'t'+v.id,live:1,name:ok?str(q.name,80):(str(v.spot,60)||clean||'@'+v.creator).slice(0,70),found:!!ok,area:ok?str(q.address,140):'',address:ok?str(q.address,140):'',lat:ok?+q.lat:null,lng:ok?+q.lng:null,maps:ok?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(str(q.name,80)+' '+str(q.address,140)):null,halal:v.halal===true,cap,isNew:!first&&!old.has(v.id),
+   tiktok:clip(v,at)}});
+ seen=old;store.set('seenLive',[...new Set([...T.map(t=>t.id.slice(1)),...old])].slice(0,400));liveAt=at;const n=T.filter(t=>t.isNew).length;if(n)toast(n===1?'1 new trending spot just came in.':n+' new trending spots just came in.');draw();if(/^#t\d+$/.test(location.hash)&&!S.sel)open(location.hash.slice(1),true)}catch{}}
 function trending(){
  if(!S.live||S.chain||S.open||S.price||S.kind>=0)return[];const w=norm(S.q).split(/\s+/).filter(Boolean);
  return T.filter(t=>(!S.halal||t.halal)&&(!S.saved||S.kept.has(t.id))&&w.every(x=>norm(`${t.name} ${t.address} ${t.cap} ${t.tiktok.creator}`).includes(x)))}
@@ -308,7 +316,7 @@ async function basemap(){
 const pen=document.createElement('canvas').getContext('2d'),sizes=new Map();
 function measure(name,fam){
  const k=fam+name;if(sizes.has(k))return sizes.get(k);
- pen.font=`${fam?'600 12px':'800 13px'} Figtree,system-ui,sans-serif`;const wide=t=>pen.measureText(t).width,w=name.split(' ');let lines=[name],best=wide(name);
+ pen.font=`${fam===2?'800 12px':fam?'600 12px':'800 13px'} Figtree,system-ui,sans-serif`;const wide=t=>pen.measureText(t).width,w=name.split(' ');let lines=[name],best=wide(name);
  if(best>100)for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(wide(a),wide(b));if(m<best){best=m;lines=[a,b]}}
  const o={lines,w:Math.ceil(Math.min(150,best))+17,h:lines.length*15+9};sizes.set(k,o);return o}
 const boxAt=(c,o,low)=>({l:c.x-o.w/2,r:c.x+o.w/2,t:low?c.y+6:c.y-6-o.h,b:low?c.y+6+o.h:c.y-6});
@@ -333,21 +341,21 @@ function drawPins(){
   if(m)m.setIcon(icon);else{m=L.marker([p.lat,p.lng],{icon,riseOnHover:true}).addTo(map);m.on('click',()=>{if(m.more.length)zoomTo([p,...m.more]);else open(p.id)});pins.set(p.id,m)}
   m.sig=sig;m.more=more;m.setZIndexOffset(p.id===S.sel?5000:off?0:500);const n=m.getElement();n.setAttribute('aria-label',aria);n.title=p.name}
  for(const[k,m]of pins)if(!keep.has(k)){m.remove();pins.delete(k)}}
-/* chains: tiny dots when zoomed out, names when close or when one chain is picked */
+/* famous spots always get a name. chains: tiny dots when zoomed out, names when close or when one chain is picked */
 let dots;
 function drawFamous(){
- if(!map)return;const L0=famous(),z=map.getZoom(),close=z>=13.5||S.chain||S.q||L0.length<60,keep=new Set();
+ if(!map)return;const L0=famous(),z=map.getZoom(),close=z>=13.5||S.chain||S.q,keep=new Set();
  dots??=L.layerGroup().addTo(map);dots.clearLayers();
- if(!close)for(const c of L0)L.circleMarker([c.lat,c.lng],{renderer:drawFamous.r??=L.canvas({padding:.3}),radius:3.5,stroke:true,color:'#fff',weight:1,fillColor:c.halal==='yes'?'#1d7a3c':'#0f1c4d',fillOpacity:.85,interactive:false}).addTo(dots);
- else{const b=map.getBounds().pad(.15),lead=[];
+ if(!close)for(const c of L0)if(!c.known)L.circleMarker([c.lat,c.lng],{renderer:drawFamous.r??=L.canvas({padding:.3}),radius:3.5,stroke:true,color:'#fff',weight:1,fillColor:c.halal==='yes'?'#1d7a3c':'#0f1c4d',fillOpacity:.85,interactive:false}).addTo(dots);
+ {const b=map.getBounds().pad(.15),lead=[];
   const taken=[...pinLeads.map(x=>x.box),...liveBoxes];
-  for(const c of L0){if(!b.contains([c.lat,c.lng])&&c.id!==S.sel)continue;const q=map.project([c.lat,c.lng],z),o=measure(c.name,1),up=boxAt(q,o,0),dn=boxAt(q,o,1),free=b=>!taken.some(x=>hits(x,b))&&!lead.some(x=>x.box&&hits(x.box,b));
+  for(const c of L0){if(!close&&!c.known)continue;if(!b.contains([c.lat,c.lng])&&c.id!==S.sel)continue;const q=map.project([c.lat,c.lng],z),o=measure(c.name,c.known?2:1),up=boxAt(q,o,0),dn=boxAt(q,o,1),free=b=>!taken.some(x=>hits(x,b))&&!lead.some(x=>x.box&&hits(x.box,b));
    if(c.id===S.sel||free(up))lead.push({c,o,box:up,low:0,more:[]});else if(free(dn))lead.push({c,o,box:dn,low:1,more:[]});
-   else{const g=z<17.5&&lead.find(x=>x.box&&x.c.id!==S.sel&&x.c.chain===c.chain&&(hits(x.box,up)||hits(x.box,dn)));g?g.more.push(c):lead.push({c,o,box:null,low:0,more:[]})}}
-  for(const{c,o,box,low,more}of lead){keep.add(c.id);const sig=[more.length,c.id===S.sel,low,!!box].join();let m=cpins.get(c.id);if(m&&m.sig===sig){m.more=more;continue}
-   const hal=c.halal==='yes'?' hal':'',icon=box?label(o,' fam'+hal+(c.id===S.sel?' on':''),low,more.length?'+'+more.length:''):dotIcon(hal);
+   else{const g=z<17.5&&lead.find(x=>x.box&&x.c.id!==S.sel&&(c.known?x.c.known:x.c.chain===c.chain)&&(hits(x.box,up)||hits(x.box,dn)));g?g.more.push(c):lead.push({c,o,box:null,low:0,more:[]})}}
+  for(const{c,o,box,low,more}of lead){keep.add(c.id);const sig=[more.length,c.id===S.sel,low,!!box||z<15].join();let m=cpins.get(c.id);if(m&&m.sig===sig){m.more=more;continue}
+   const hal=c.halal==='yes'?' hal':'',icon=box?label(o,' fam'+(c.known?' top':'')+hal+(c.id===S.sel?' on':''),low,more.length?'+'+more.length:''):dotIcon(hal+(z<15?' tiny':''));
    if(m)m.setIcon(icon);else{m=L.marker([c.lat,c.lng],{icon}).addTo(map);m.on('click',()=>{m.more.length?zoomTo([c,...m.more]):open(c.id)});cpins.set(c.id,m)}
-   m.sig=sig;m.more=more;m.setZIndexOffset(c.id===S.sel?5000:-3000);const n=m.getElement();n.setAttribute('aria-label',more.length?`${c.name} and ${more.length} more, zoom in`:`${c.name}, ${c.area}`);n.title=more.length?'':c.name}}
+   m.sig=sig;m.more=more;m.setZIndexOffset(c.id===S.sel?5000:c.known?-2000:-3000);const n=m.getElement();n.setAttribute('aria-label',more.length?`${c.name} and ${more.length} more, zoom in`:`${c.name}, ${c.area}`);n.title=more.length?'':c.name}}
  for(const[k,m]of cpins)if(!keep.has(k)){m.remove();cpins.delete(k)}}
 let tpins=[];
 function drawLive(){
@@ -366,7 +374,7 @@ function hop(id){const n=pins.get(id)?.getElement()?.firstChild;if(n&&!n.classLi
 /* list */
 function drawList(){
  const V=shown(),F=famous(),box=$('rows'),n=V.filter(isOpen).length,L1=S.sort==='near'&&near()?[...V,...F].sort((a,b)=>metres(a)-metres(b)):[...V,...F],cut=S.all?L1:L1.slice(0,Math.max(60,V.length+20));box.replaceChildren();
- $('count').textContent=V.length&&F.length?`${V.length} viral, ${F.length} famous`:L1.length+(F.length?' famous spot':' viral spot')+(L1.length===1?'':'s');$('sub').textContent=!V.length?'':S.when?`${n} open then`:`${n} open at ${clock(londonNow().m)}`;
+ $('count').textContent=V.length&&F.length?`${V.length} viral, ${F.length} famous`:L1.length+(S.chain?' branch':F.length?' famous spot':' viral spot')+(L1.length===1?'':S.chain?'es':'s');$('sub').textContent=!V.length?'':S.when?`${n} open then`:`${n} open at ${clock(londonNow().m)}`;
  const R=trending();if(R.length){const li=el('li','head','Trending now'),few=S.moreLive||S.q||S.halal?R:R.slice(0,5);li.append(el('small','','Updated '+ago(liveAt)));box.append(li);for(const t of few)box.append(liveRow(t));if(few.length<R.length){const d=el('div','none'),b=el('button','',`Show all ${R.length} trending`);b.onclick=()=>{S.moreLive=true;drawList()};box.append(add(el('li'),add(d,b)))}if(L1.length)box.append(el('li','head',V.length?'All-time viral':'Famous spots'))}
  for(const p of cut){if(p.fam){box.append(famRow(p));continue}const st=status(p),b=el('button','row'+(p.id===S.sel?' on':''));b.dataset.id=p.id;
   const line=el('p');add(line,el('span',st.s,st.t),document.createTextNode(` · ${p.area}`));
@@ -374,25 +382,25 @@ function drawList(){
   b.onclick=()=>open(p.id);b.onmouseenter=()=>hop(p.id);box.append(add(el('li'),b))}
  if(cut.length<L1.length){const d=el('div','none'),b=el('button','',`Show all ${L1.length}`);b.onclick=()=>{S.all=true;drawList()};box.append(add(el('li'),add(d,b)))}
  if(!L1.length&&!R.length){const d=el('div','none',S.saved&&!S.kept.size?'Nothing saved yet. Tap the heart on a place to keep it here.':'No places match that.'),b=el('button','','Show all places');b.onclick=reset;box.append(add(el('li'),add(d,el('br'),b)))}
- box.append(el('li','foot','Videos, views and comments are from TikTok. Places, prices, ratings and hours are from Google Maps, checked on 26 December 2026. Famous chains are from OpenStreetMap, so a branch may have moved or be missing, and their halal notes are what each chain says. Holiday hours can change, so check before a long trip.'))}
+ box.append(el('li','foot','Videos, views and comments are from TikTok. Places, prices, ratings and hours are from Google Maps, checked on 26 December 2026. Famous spots and chains are from OpenStreetMap, so one may have moved or be missing. Their videos are picked automatically. Holiday hours can change, so check before a long trip.'))}
 function liveRow(t){
  const b=el('button','row'+(t.id===S.sel?' on':''));b.dataset.id=t.id;const h=el('h3','',t.name);if(t.isNew)h.append(el('span','new','NEW'));
- add(b,h,el('span','p '+(t.halal?'open':''),t.halal?'Halal':''),el('p','',`${ago(t.tiktok.posted)} · ${t.found?(near()?dist(t)+' away':t.area):'place not found yet'}`),el('span','v',short(t.tiktok.views)+' views'));
+ add(b,h,el('span','p '+(t.halal?'open':''),t.halal?'Halal':''),el('p','',`${ago(t.tiktok.posted)} · ${t.found?(near()?dist(t)+' away':t.area):'not on the map yet'}`),el('span','v',short(t.tiktok.views)+' views'));
  b.onclick=()=>open(t.id);return add(el('li'),b)}
 function famRow(c){
  const b=el('button','row'+(c.id===S.sel?' on':''));b.dataset.id=c.id;
- add(b,el('h3','',c.name),el('span','p '+(c.halal==='yes'?'open':c.halal==='part'?'soon':''),{yes:'Halal',part:'Part halal'}[c.halal]||''),el('p','',c.area),el('span','v',near()?dist(c):'Famous'));
+ add(b,el('h3','',c.name),el('span','p '+(c.halal==='yes'?'open':c.halal==='part'?'soon':''),{yes:'Halal',part:'Part halal'}[c.halal]||''),el('p','',c.known||c.key?`${c.kind} · ${c.area}`:c.area),el('span','v',near()?dist(c):c.tiktok?short(c.tiktok.views)+' views':c.known?'Famous':'Chain'));
  b.onclick=()=>open(c.id);return add(el('li'),b)}
-function reset(){Object.assign(S,{q:'',open:false,halal:false,saved:false,price:0,kind:-1,viral:true,fam:true,live:true,chain:''});$('q').value='';$('qx').hidden=true;draw()}
+function reset(){Object.assign(S,{q:'',open:false,halal:false,saved:false,price:0,kind:-1,viral:true,fam:true,chains:false,live:true,chain:''});$('q').value='';$('qx').hidden=true;draw()}
 
 /* filters */
 function chips(){
  const c=$('chips'),x=c.scrollLeft;c.replaceChildren();
  const mk=(t,on,f,ex)=>{const b=el('button','chip',t);if(ex!=null)b.setAttribute('aria-expanded',ex);else b.setAttribute('aria-pressed',on);b.onclick=f;c.append(b)};
- if(T.length)mk('⚡ Trending now',S.live&&!S.chain,()=>{if(S.chain){S.chain='';S.live=true}else S.live=!S.live;draw()});mk('🔥 Viral',S.viral&&!S.chain,()=>{if(S.chain){S.chain='';S.viral=true}else S.viral=!S.viral;if(!S.viral)S.fam=true;draw()});mk('⭐ Famous',S.fam,()=>{S.fam=!S.fam;if(!S.fam){S.viral=true;S.chain=''}draw()});
- if(S.fam){const w=el('label','chip pick'+(S.chain?' has':''),S.chain||'All chains'),s=el('select');s.setAttribute('aria-label','Pick a chain');s.append(new Option('All chains',''));for(const n of CHAINS)s.append(new Option(`${n} (${C.filter(c=>c.chain===n).length})`,n));s.value=S.chain;s.onchange=()=>{S.chain=s.value;S.all=false;draw();if(S.chain&&map&&!near())zoomTo2(famous())};w.append(s);c.append(w)}
+ if(T.length)mk('⚡ Trending now',S.live&&!S.chain,()=>{if(S.chain){S.chain='';S.live=true}else S.live=!S.live;draw()});mk('🔥 Viral',S.viral&&!S.chain,()=>{if(S.chain){S.chain='';S.viral=true}else S.viral=!S.viral;if(!S.viral)S.fam=true;draw()});mk('⭐ Famous',S.fam&&!S.chain,()=>{if(S.chain){S.chain='';S.fam=true}else S.fam=!S.fam;if(!S.fam)S.viral=true;draw()});mk('🍟 Chains',S.chains||!!S.chain,()=>{if(S.chain||S.chains){S.chain='';S.chains=false}else S.chains=true;draw()});
+ if(S.chains||S.chain){const w=el('label','chip pick'+(S.chain?' has':''),S.chain||'All chains'),s=el('select');s.setAttribute('aria-label','Pick a chain');s.append(new Option('All chains',''));for(const n of CHAINS)s.append(new Option(`${n} (${C.filter(c=>c.chain===n).length})`,n));s.value=S.chain;s.onchange=()=>{S.chain=s.value;S.chains=true;S.all=false;draw();if(S.chain&&map&&!near())zoomTo2(famous())};w.append(s);c.append(w)}
  mk(S.when?`${dayName(S.when.d,{weekday:'short'})} ${clock(S.when.m)}`:'Pick a time',0,()=>{$('when').hidden=!$('when').hidden;chips();size()},!$('when').hidden);
- mk(S.when?'Open then':'Open now',S.open,()=>{S.open=!S.open;draw();if(S.open&&S.fam)toast('Famous chains are hidden here, because their holiday hours are not checked.')});mk('Halal',S.halal,()=>{S.halal=!S.halal;draw();if(S.halal)toast('Halal labels come from the TikToks, Google or the chain. Please ask at the place too.')});
+ mk(S.when?'Open then':'Open now',S.open,()=>{S.open=!S.open;draw();if(S.open&&S.fam)toast('Famous spots are hidden here, because their holiday hours are not checked.')});mk('Halal',S.halal,()=>{S.halal=!S.halal;draw();if(S.halal)toast('Halal labels come from the TikToks, Google or the chain. Please ask at the place too.')});
  for(let i=1;i<5;i++)mk('£'.repeat(i),S.price===i,()=>{S.price=S.price===i?0:i;draw()});
  KINDS.forEach((k,i)=>mk(k[1]+' '+k[0],S.kind===i,()=>{S.kind=S.kind===i?-1:i;draw()}));mk('Saved'+(S.kept.size?' '+S.kept.size:''),S.saved,()=>{S.saved=!S.saved;draw()});c.scrollLeft=x}
 function drawWhen(){
@@ -409,11 +417,11 @@ $('sort').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(s==='near'&&!ne
 /* place */
 function icon(d,o=''){const s=document.createElement('span');s.style.display='contents';s.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${o}>${d}</svg>`;return s}
 function open(id,quiet){
- const p=find(id);if(!p)return;S.sel=id;document.body.classList.add('placed');const box=$('place');box.classList.toggle('small',!!p.fam);box.replaceChildren();box.scrollTop=0;box.setAttribute('aria-label',p.name);
+ const p=find(id);if(!p)return;S.sel=id;document.body.classList.add('placed');const box=$('place');box.classList.toggle('small',!!p.fam&&!p.tiktok);box.replaceChildren();box.scrollTop=0;box.setAttribute('aria-label',p.name);
  const keep=el('button',S.kept.has(id)?'kept':'');keep.setAttribute('aria-label','Save this place');keep.setAttribute('aria-pressed',S.kept.has(id));keep.append(icon('<path d="M12 20.5C5 15.5 3 12 3 8.8A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9 2.2c0 3.2-2 6.7-9 11.7z"/>'));
  keep.onclick=()=>{S.kept.has(id)?S.kept.delete(id):S.kept.add(id);store.set('kept',[...S.kept]);keep.className=S.kept.has(id)?'kept':'';keep.setAttribute('aria-pressed',S.kept.has(id));chips();if(S.saved)drawList()};
  const x=el('button');x.setAttribute('aria-label','Close');x.append(icon('<path d="M5 5l14 14M19 5 5 19"/>'));x.onclick=shut;
- const t=el('div');add(t,el('h2','',p.name),el('p','',p.live?`${p.tiktok.creator}, ${ago(p.tiktok.posted)}`:p.fam?p.area:`${p.kind} in ${p.area}`));
+ const t=el('div');add(t,el('h2','',p.name),el('p','',p.live?`${p.tiktok.creator}, ${ago(p.tiktok.posted)}`:p.fam&&!p.key?p.area:`${p.kind} in ${p.area}`));
  if(p.live){livePanel(box,p,t,keep,x);return}
  if(p.fam){famPanel(box,p,t,keep,x);return}
  const vid=el('div','vid');playIn(vid,p);
@@ -424,9 +432,9 @@ function open(id,quiet){
  const link=(h,s,i)=>{const a=el('a');a.href=h;a.target='_blank';a.rel='noopener';add(a,i,document.createTextNode(s));return a};
  const go=add(el('div','go'),link(p.maps,'Google Maps',icon('<path d="M12 21c-2-5-7-7-7-12a7 7 0 0 1 14 0c0 5-5 7-7 12z"/><circle cx="12" cy="9" r="2.3"/>')),link(p.tiktok.url,'TikTok',icon('<path d="M14 3v11.5a4 4 0 1 1-4-4M14 3c.3 3 2.2 5 5 5"/>')));
  const tip=el('div','tip');if(p.halal)tip.append(el('p','','Halal: '+p.halal+'. Ask at the place to be sure.'));if(p.note)tip.append(el('p','',p.note));
- const say=el('div');add(say,el('h3','','What people say'),el('p','say',p.peopleSay));const ul=el('ul','com');
+ const say=el('div');if(!p.comments.length)add(say,el('h3','','Caption'),el('p','say',p.tiktok.caption));else{add(say,el('h3','','What people say'),el('p','say',p.peopleSay));const ul=el('ul','com');
  for(const c of p.comments)ul.append(add(el('li'),el('b','',c.user),c.likes?el('i','','♥ '+short(c.likes)):el('i'),el('p','',c.text)));
- say.append(ul,add(el('p','addr'),document.createTextNode(`Top comments from ${p.tiktok.commentCount.toLocaleString('en-GB')} on ${p.tiktok.creator}'s video, posted ${dayName(p.tiktok.posted,{day:'numeric',month:'long',year:'numeric'})}.`)));
+ say.append(ul,add(el('p','addr'),document.createTextNode(`Top comments from ${p.tiktok.commentCount.toLocaleString('en-GB')} on ${p.tiktok.creator}'s video, posted ${dayName(p.tiktok.posted,{day:'numeric',month:'long',year:'numeric'})}.`)))}
  const hrs=el('div');hrs.append(el('h3','','Opening hours'));if(p.hours){const tb=el('table','week'),cur=at().d;for(const d of DAYS){const h=p.hours[d];if(!h)continue;const r=el('tr',d===cur?'now':'');add(r,el('td','',dayName(d,{weekday:'long',day:'numeric',month:'short'})),el('td','',h.slots.length?h.slots.map(s=>clock(s[0])+' to '+clock(s[1])).join(', ')+(h.confirmed?'':' *'):'Closed'));tb.append(r)}hrs.append(tb,el('p','addr','* Holiday hours may differ.'))}else hrs.append(el('p','','Google does not list hours for this place.'));hrs.append(el('p','addr',p.address));
  add(box,add(el('div','ph'),t,keep,x),add(el('div','pb'),add(el('div','show'),vid,facts),go,tip.childNodes.length?tip:null,say,hrs));
  requestAnimationFrame(()=>box.classList.add('up'));if(!wide.matches)lower();
@@ -445,8 +453,10 @@ function famPanel(box,c,t,keep,x){
  const b=el('div','pb'),a=el('a'),tip=el('div','tip'),go=el('div','go');a.href=c.maps;a.target='_blank';a.rel='noopener';a.style.gridColumn='1/-1';add(a,icon('<path d="M12 21c-2-5-7-7-7-12a7 7 0 0 1 14 0c0 5-5 7-7 12z"/><circle cx="12" cy="9" r="2.3"/>'),document.createTextNode('Google Maps'));go.append(a);
  const top=el('div');if(near())top.append(el('p','big',`${dist(c)} from you, ${walk(c)}`));top.append(el('p','',c.address||'No street address listed. The pin shows where it is.'));
  tip.append(el('p','',c.halalNote+(/\.$/.test(c.halalNote)?'':'.')));tip.append(el('p','',c.usualHours?`Usually ${c.usualHours}. Holiday hours are not checked.`:'Hours are not listed here. Check Google Maps before you go.'));
- add(b,top,tip,go);add(box,add(el('div','ph'),t,keep,x),b);requestAnimationFrame(()=>box.classList.add('up'));if(!wide.matches)lower();
- if(map){const z=Math.max(map.getZoom(),15),q=map.project([c.lat,c.lng],z);if(wide.matches)q.x+=220;else q.y+=innerHeight*.17;map.flyTo(map.unproject(q,z),z,{duration:.6})}
+ if(c.tiktok){const vid=el('div','vid'),facts=el('dl','facts'),fact=(k,b,s)=>add(facts,add(el('div'),el('dt','',k),add(el('dd'),el('b','',b),s?el('small','',s):null)));playIn(vid,c);fact('TikTok views',short(c.tiktok.views),short(c.tiktok.likes)+' likes');fact('Video by','',c.tiktok.creator);if(c.many)fact('In London',c.many+' branches','The video may show another one');add(b,add(el('div','show'),vid,facts));a.style.gridColumn=''}
+ if(c.key){const l=el('a','',c.tiktok?'TikTok':'Find it on TikTok');l.href=c.tiktok?c.tiktok.url:'https://www.tiktok.com/search?q='+encodeURIComponent(c.name+' London');l.target='_blank';l.rel='noopener';a.style.gridColumn='';go.append(l)}
+ add(b,go,top,tip);if(c.tiktok?.caption)add(b,add(el('div'),el('h3','','Caption'),el('p','say',c.tiktok.caption)));add(box,add(el('div','ph'),t,keep,x),b);requestAnimationFrame(()=>box.classList.add('up'));if(!wide.matches)lower();
+ if(map){const z=Math.max(map.getZoom(),15),q=map.project([c.lat,c.lng],z);if(wide.matches)q.x+=220;else q.y+=innerHeight*(c.tiktok?.41:.17);map.flyTo(map.unproject(q,z),z,{duration:.6})}
  drawPins();drawFamous();document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r.dataset.id===c.id));history.replaceState(null,'','#'+c.id);box.focus({preventScroll:true})}
 function playIn(v,p){
  v.replaceChildren('Loading the TikTok');const f=el('iframe');f.title='TikTok video about '+p.name;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
@@ -492,7 +502,7 @@ $('luck').onclick=()=>{const a=shown().filter(p=>isOpen(p)&&p.id!==S.sel);if(!a.
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('up');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('up'),3600)}
 function size(){document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px')}
 function draw(){chips();for(const b of $('sort').children)b.setAttribute('aria-pressed',b.dataset.s===S.sort);drawWhen();drawList();drawPins();drawLive();drawFamous();size()}
-loadLive();setInterval(loadLive,3e5);setInterval(()=>{if(T.length&&!$('list').matches(':hover'))drawList()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
+loadLive();setInterval(()=>{if(!document.hidden)loadLive()},9e4);setInterval(()=>{if(T.length&&!$('list').matches(':hover'))drawList()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 new ResizeObserver(size).observe($('top'));wide.addEventListener('change',()=>location.reload());
 setInterval(()=>{if(!S.when){drawList();drawPins()}},60000);draw();
 if(map&&!location.hash)map.fitBounds(L.latLngBounds([[51.488,-.18],[51.545,-.075]]),pad());
