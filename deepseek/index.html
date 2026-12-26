@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1A1613">
 <title>Viral Bites LDN — TikTok’s most-viral London food spots, mapped</title>
-<meta name="description" content="39 TikTok-famous food spots in London, pinned on a map with their videos, top comments, Google price index, opening hours and live location.">
+<meta name="description" content="39 TikTok-famous food spots and 395 branches of 16 famous chains in London, pinned on a map with videos, comments, prices, halal notes, hours and live location.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C20 6 11 15 11 26c0 14 18 28 20 30a2 2 0 0 0 3 0c2-2 20-16 20-30C54 15 45 6 32 6Z' fill='%23FE2C55'/%3E%3Ccircle cx='32' cy='25' r='9' fill='%23FFF8EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,6 +194,25 @@ img, svg { max-width: 100%; }
 }
 .search__clear:hover { background: var(--line); }
 
+/* Viral / Chains / Both selector + single-chain picker */
+.source-row { display: flex; align-items: center; gap: 8px; }
+.seg--mode { flex: none; padding: 2px; }
+.seg--mode .seg__btn { font-size: 11px; padding: 0 10px; }
+.chain-pick { position: relative; flex: 1; min-width: 0; }
+.chain-pick select {
+  width: 100%; height: 32px; border-radius: 9px;
+  border: 1.5px solid var(--line); background-color: var(--card); color: var(--ink-2);
+  font-family: var(--font-body); font-size: 11.5px; font-weight: 600;
+  padding: 0 26px 0 10px; outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A6F63' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.chain-pick select:hover { border-color: #B9AB99; }
+.chain-pick select:focus-visible { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(254, 44, 85, .16); }
+.source-row.is-viral .chain-pick { display: none; }
+
 .chiprow {
   display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 3px; margin: 0 -2px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -335,6 +354,39 @@ img, svg { max-width: 100%; }
 }
 .card__dist { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
 .card__dist .ico { width: 12px; height: 12px; color: #1A73E8; }
+
+/* Famous-chain cards: scannable like viral cards, but on a quieter paper tone */
+.card--chain { background: #FBF7F0; border-color: #E6DDCE; gap: 6px; padding: 10px 12px; }
+.card--chain:hover { border-color: #C7B6A1; box-shadow: 0 7px 16px rgba(54, 36, 18, .08); }
+.card--chain.is-selected { background: var(--card); border-color: var(--ink); box-shadow: 0 8px 22px rgba(54, 36, 18, .14); }
+.ccard__top { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 10px; line-height: 1.2; }
+.ccard__brand { font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58%; }
+.ccard__kind { color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccard__top .card__dist { margin-left: auto; font-size: 10.5px; }
+.ccard__mid { display: flex; align-items: center; gap: 10px; }
+.ccard__ico { flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--paper-2); display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.ccard__branch { font-size: 17px; }
+.card--chain .card__meta { overflow-wrap: anywhere; }
+.ccard__bot { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; font-size: 11px; color: var(--ink-2); }
+.ccard__hours { color: var(--muted); font-weight: 500; }
+
+.halal-state {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 2px;
+  border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.halal-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.halal-state--yes { background: #DFF3E6; color: #0D6B3D; }
+.halal-state--part { background: #FFF0D0; color: #865000; }
+.halal-state--no { background: #F6E4DF; color: #8A3A30; }
+.halal-state--check { background: #ECE5DA; color: #64584B; }
+
+.list-sep {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin: 4px 2px 0; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.list-sep__t { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--ink); }
+.list-sep__n { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 
 /* Status pills */
 .pill {
@@ -530,6 +582,19 @@ img, svg { max-width: 100%; }
 }
 .legend-tag .on { color: var(--ink); }
 .legend-tag .off { color: #C9BCAA; }
+.legend-cpin {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #FFFDF8; border: 1.5px solid rgba(26, 22, 19, .55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+  display: grid; place-items: center; font-size: 10px; line-height: 1;
+}
+.legend-ccluster {
+  flex: none; min-width: 26px; height: 18px; padding: 0 6px; border-radius: 999px;
+  background: #2A2521; color: #FFF8EE; border: 1.5px solid #FFF8EE;
+  box-shadow: 0 0 0 1px rgba(60, 50, 40, .55);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; line-height: 1;
+}
 .legend-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 10px; line-height: 1.4; color: var(--muted); }
 
 /* ------------------------------------------------------------------ */
@@ -623,6 +688,36 @@ img, svg { max-width: 100%; }
 }
 .cluster--lg .cluster__n { font-size: 20px; }
 .cluster--xl .cluster__n { font-size: 23px; }
+
+/* Famous-chain pins: smaller round emoji badges, clearly quieter than the viral teardrops */
+.chain-marker, .chain-cluster-marker { outline: none; cursor: pointer; background: none; border: none; }
+.cmark-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cmark {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #FFFDF8; border: 1.5px solid rgba(26, 22, 19, .48);
+  box-shadow: 0 2px 4px rgba(30, 18, 8, .26);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; line-height: 1;
+  transition: transform .14s, box-shadow .14s, border-color .14s, background .14s;
+}
+.chain-marker:hover .cmark { transform: scale(1.16); }
+.chain-marker:focus-visible .cmark { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px #1A73E8; }
+.cmark.is-selected {
+  background: #FFF8EE; border-color: var(--red); transform: scale(1.22);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--red), 0 6px 12px rgba(30, 18, 8, .35);
+}
+.ccluster-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.ccluster {
+  height: 28px; min-width: 28px; padding: 0 8px; border-radius: 999px;
+  background: #2A2521; color: #FFF8EE; border: 2px solid #FFF8EE;
+  box-shadow: 0 0 0 1.5px rgba(60, 50, 40, .55), 0 4px 10px rgba(30, 18, 8, .28);
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  font-family: var(--font-body); font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap;
+  transition: transform .14s;
+}
+.chain-cluster-marker:hover .ccluster { transform: scale(1.06); }
+.chain-cluster-marker:focus-visible .ccluster { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px #1A73E8; }
+.ccluster__emoji { font-size: 11px; line-height: 1; }
 
 /* Live location marker */
 .you-marker { background: none; border: none; pointer-events: none !important; }
@@ -873,6 +968,27 @@ img, svg { max-width: 100%; }
 .hours-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
 .d-source { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
 
+/* Famous-chain panel: a simple sheet with name, branch, address, halal, usual hours and map link */
+.detail-dialog--chain { display: block; width: min(520px, 96vw); overflow-y: auto; background: var(--card); }
+.chain-panel { padding: 24px 26px 26px; }
+.chain-panel__head { display: flex; align-items: center; gap: 12px; padding-right: 38px; }
+.chain-panel__ico { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--paper-2); display: grid; place-items: center; font-size: 23px; line-height: 1; }
+.chain-panel__ht { min-width: 0; }
+.chain-panel__eyebrow { margin: 0 0 3px; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.chain-panel__title { font-size: clamp(26px, 5vw, 34px); }
+.chain-panel__branch { margin: 10px 0 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.chain-panel__addr { margin-top: 5px; }
+.chain-panel__dist { display: inline-flex; align-items: center; gap: 5px; margin: 10px 0 0; padding: 4px 10px 4px 8px; border-radius: 999px; background: #E8F1FC; color: #14528F; font-size: 11px; font-weight: 700; }
+.chain-panel__dist .ico { width: 12px; height: 12px; }
+.chain-panel .d-actions { margin-top: 15px; }
+.chain-info { margin-top: 12px; padding: 11px 13px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+.chain-info__k { display: block; margin-bottom: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.chain-info__t { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.chain-info__t--strong { font-size: 14px; font-weight: 700; color: var(--ink); }
+.chain-halal .chain-info__t { margin-top: 7px; }
+.chain-note { margin: 5px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.chain-panel__src { margin: 14px 0 0; font-size: 10px; line-height: 1.5; color: var(--muted); }
+
 /* ------------------------------------------------------------------ */
 /*  Phone / tablet (single column, map sticks to the top)              */
 /* ------------------------------------------------------------------ */
@@ -910,11 +1026,12 @@ img, svg { max-width: 100%; }
   .map-legend { left: 10px; bottom: 24px; }
   .legend-btn { height: 30px; padding: 0 9px; gap: 5px; border-radius: 10px; font-size: 10px; }
   .legend-btn__dots i { width: 6px; height: 6px; }
-  .legend-panel { bottom: 38px; width: 228px; max-height: 240px; overflow-y: auto; }
+  .legend-panel { bottom: 38px; width: 228px; max-height: 280px; overflow-y: auto; }
 
   .finder { padding: 10px 16px 10px; gap: 8px; border-right: 0; }
-  /* 16px stops iOS Safari zooming the whole page when the search field is tapped */
+  /* 16px stops iOS Safari zooming the whole page when the search field or chain picker is tapped */
   .search input { height: 42px; font-size: 16px; }
+  .chain-pick select { height: 36px; font-size: 16px; }
   .list-bar { padding: 7px 16px; border-right: 0; }
   .list-wrap { overflow: visible; border-right: 0; }
   .list { padding: 11px 12px 16px; }
@@ -955,6 +1072,17 @@ img, svg { max-width: 100%; }
   .detail-close:hover { transform: none; }
   .d-actions .btn--primary { flex: 1 1 100%; }
   .d-actions .btn--ghost { flex: 1 1 calc(50% - 4px); }
+
+  /* Chain panel is a compact bottom sheet on phones */
+  .detail-backdrop.is-chain { align-items: flex-end; padding: 0; }
+  .detail-dialog.detail-dialog--chain {
+    min-height: 0; max-height: 88vh; max-height: 88dvh;
+    border-radius: 24px 24px 0 0; background: var(--card);
+    overflow-y: auto; padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: none; transition: none;
+  }
+  .detail-dialog--chain .detail-close { position: absolute; top: 12px; right: 12px; background: #FFFDF8; }
+  .chain-panel { padding: 22px 18px 22px; }
 }
 
 /* Landscape phones: don't trap the map sticky over a short screen */
@@ -982,6 +1110,8 @@ img, svg { max-width: 100%; }
   .brand__mark { width: 30px; height: 30px; border-radius: 9px; }
   .brand h1 { font-size: 20px; gap: 5px; }
   .brand__now { font-size: 8.5px; letter-spacing: .05em; }
+  .seg--mode .seg__btn { padding: 0 8px; font-size: 10.5px; }
+  .chain-pick select { padding: 0 24px 0 8px; background-position: right 6px center; }
   .finder { padding: 9px 14px 10px; }
   .list-bar { padding: 7px 14px; }
   .list { padding: 10px 10px 16px; }
@@ -1094,13 +1224,21 @@ img, svg { max-width: 100%; }
           </div>
           <div class="legend-row">
             <span class="legend-cluster" aria-hidden="true">7</span>
-            <span>Spots close together — tap to zoom in</span>
+            <span>Viral spots grouped — tap to zoom in</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-cpin" aria-hidden="true">🍗</span>
+            <span>Famous chain branch: smaller emoji pin, usual hours only</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-ccluster" aria-hidden="true">4</span>
+            <span>Chain branches grouped — tap to zoom in</span>
           </div>
           <div class="legend-row">
             <span class="legend-swatch legend-swatch--you" aria-hidden="true"></span>
             <span>You: your live location</span>
           </div>
-          <p class="legend-note">Pin colour = type of food; the emoji shows the dish. Prices, ratings and hours are from Google Maps.</p>
+          <p class="legend-note">Pin colour = type of food; the emoji shows the dish. Prices, ratings and hours are from Google Maps. Chain branches: locations from OpenStreetMap contributors, halal notes are what each chain says.</p>
         </div>
         <button class="legend-btn" id="legendBtn" type="button" aria-expanded="false" aria-controls="legendPanel">
           <span class="legend-btn__dots" aria-hidden="true"><i style="background:#E8452F"></i><i style="background:#F09A1E"></i><i style="background:#12A594"></i></span>
@@ -1117,17 +1255,30 @@ img, svg { max-width: 100%; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       </span>
       <label class="sr-only" for="searchInput">Search spots by name, area or food</label>
-      <input id="searchInput" type="search" placeholder="Search spot, area or food…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <input id="searchInput" type="search" placeholder="Search spot, chain, area or food…" autocomplete="off" spellcheck="false" enterkeyhint="search">
       <button class="search__clear" id="searchClear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+
+    <!-- Viral TikTok spots, famous chains, or both; plus a picker for one chain -->
+    <div class="source-row" id="sourceRow">
+      <div class="seg seg--mode" id="modeSeg" role="group" aria-label="Show viral spots, famous chains, or both">
+        <button class="seg__btn is-active" type="button" data-mode="both" aria-pressed="true" title="Viral TikTok spots and famous chain branches">Both</button>
+        <button class="seg__btn" type="button" data-mode="viral" aria-pressed="false" title="Viral TikTok spots only">Viral</button>
+        <button class="seg__btn" type="button" data-mode="chains" aria-pressed="false" title="Famous chain branches only">Chains</button>
+      </div>
+      <div class="chain-pick">
+        <label class="sr-only" for="chainSelect">Pick one chain, or all chains</label>
+        <select id="chainSelect" title="Pick one chain to show only that chain"></select>
+      </div>
     </div>
 
     <div class="chiprow" id="kindChips" role="group" aria-label="Filter by type of food"></div>
 
     <div class="toggles">
-      <button class="toggle" id="openToggle" type="button" aria-pressed="false" title="Only show places open on the selected day (or open right now, if the selected day is today)">
+      <button class="toggle" id="openToggle" type="button" aria-pressed="false" title="Only show viral spots open on the selected day (or open right now, if today). Chain branches only have usual, unchecked holiday hours, so they are hidden while this is on.">
         <span class="toggle__box" aria-hidden="true"></span><span id="openToggleLabel">Open now</span>
       </button>
-      <button class="toggle" id="halalToggle" type="button" aria-pressed="false" title="Only show places with a halal claim in the data — open a place to see who makes the claim">
+      <button class="toggle" id="halalToggle" type="button" aria-pressed="false" title="Only show viral spots with a halal claim, and chain branches the chain itself lists as halal (halal: yes)">
         <span class="toggle__box" aria-hidden="true"></span><span>Halal claims</span>
       </button>
       <button class="reset-btn" id="resetBtn" type="button" hidden>Clear filters</button>
@@ -1148,18 +1299,18 @@ img, svg { max-width: 100%; }
   <div class="list-bar">
     <span class="list-count" id="listCount" aria-live="polite"></span>
     <div class="seg" role="group" aria-label="Sort places">
-      <button class="seg__btn is-active" id="sortViral" type="button" aria-pressed="true" title="Most viewed on TikTok first">Most viral</button>
+      <button class="seg__btn is-active" id="sortViral" type="button" aria-pressed="true" title="Viral spots by TikTok views first; chain branches A–Z after them">Most viral</button>
       <button class="seg__btn" id="sortNear" type="button" aria-pressed="false" title="Sort by distance from your live location">Nearest</button>
     </div>
   </div>
 
   <!-- Scrollable list of places -->
-  <section class="list-wrap" id="listWrap" aria-label="TikTok-viral food spots, most viral first">
+  <section class="list-wrap" id="listWrap" aria-label="TikTok-viral food spots and famous chain branches">
     <div class="list" id="list"></div>
   </section>
 
   <footer class="credit">
-    Hours, prices &amp; ratings from Google Maps (checked 26 Dec 2026) · Videos &amp; comments from TikTok. Hours cover 26 Dec 2026 – 1 Jan 2027. Not affiliated with TikTok or Google.
+    Viral spots: hours, prices &amp; ratings from Google Maps (checked 26 Dec 2026); videos &amp; comments from TikTok. Hours cover 26 Dec 2026 – 1 Jan 2027, viral spots only. Chain branch locations from OpenStreetMap contributors (ODbL); halal notes are what each chain says. Not affiliated with TikTok or Google.
   </footer>
 </div>
 
@@ -1169,6 +1320,7 @@ img, svg { max-width: 100%; }
 </div>
 
 <script src="places.js"></script>
+<script src="chains.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1191,6 +1343,8 @@ img, svg { max-width: 100%; }
   /* Opening view: Soho / Covent Garden. At zoom 14 the places show as individual pins and small
      clusters of 2–4, not one giant circle. Zoom out or tap a cluster to see more of London. */
   const HOME_VIEW = { center: [51.5128, -0.1305], zoom: 14 };
+  /* How many chain cards the list shows before offering "Show all" */
+  const CHAIN_PAGE_SIZE = 24;
 
   const KINDS = {
     'Pasta': { emoji: '🍝', group: 'mains' },
@@ -1211,7 +1365,12 @@ img, svg { max-width: 100%; }
     'Steak': { emoji: '🥩', group: 'grill' },
     'Taiwanese': { emoji: '🥟', group: 'mains' },
     'Pizza': { emoji: '🍕', group: 'mains' },
-    'Korean': { emoji: '🍲', group: 'mains' }
+    'Korean': { emoji: '🍲', group: 'mains' },
+    'Fried chicken': { emoji: '🍗', group: 'grill' },
+    'Kebabs': { emoji: '🥙', group: 'grill' },
+    'Peri-peri chicken': { emoji: '🌶️', group: 'grill' },
+    'Wings': { emoji: '🍗', group: 'grill' },
+    'Tacos': { emoji: '🌮', group: 'grill' }
   };
   const DEFAULT_KIND = { emoji: '🍽️', group: 'mains' };
 
@@ -1264,6 +1423,12 @@ img, svg { max-width: 100%; }
     return span;
   }
   function pad2(n) { return String(n).padStart(2, '0'); }
+  /* Search normaliser: lowercase, strip apostrophes/accents, so "nandos" finds "Nando's" */
+  function normText(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\u2018\u2019\u02bc'`´]/g, '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
   const $ = (id) => document.getElementById(id);
 
   /* ================================================================== */
@@ -1274,6 +1439,12 @@ img, svg { max-width: 100%; }
   const byId = new Map();
   const rankById = new Map();
   places.forEach((p, i) => { byId.set(p.id, p); rankById.set(p.id, i + 1); });
+
+  /* Famous chains (chains.js): read-only. No TikTok, rating, price or comments exist for these. */
+  const rawChains = Array.isArray(window.CHAIN_SPOTS) ? window.CHAIN_SPOTS : [];
+  const chains = rawChains.filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number');
+  const chainsById = new Map();
+  chains.forEach(c => chainsById.set(c.id, c));
 
   function kindOf(kind) { return KINDS[kind] || DEFAULT_KIND; }
   function clampLevel(v) { const n = Number(v) || 0; return Math.max(0, Math.min(4, Math.round(n))); }
@@ -1308,6 +1479,10 @@ img, svg { max-width: 100%; }
   const nowTextEl = $('nowText');
   const nowTagEl = $('nowTag');
   const brandNowEl = $('brandNow');
+  const sourceRow = $('sourceRow');
+  const modeSeg = $('modeSeg');
+  const modeBtns = modeSeg ? Array.from(modeSeg.querySelectorAll('[data-mode]')) : [];
+  const chainSelect = $('chainSelect');
   const mapEl = $('map');
 
   /* ================================================================== */
@@ -1420,6 +1595,7 @@ img, svg { max-width: 100%; }
   /* ================================================================== */
   const state = {
     query: '', kind: 'all', openOnly: false, halalOnly: false,
+    mode: 'both', chain: 'all', showAllChains: false,
     day: '2026-12-26', sort: 'viral',
     selectedId: null, hoverId: null,
     userPickedDay: false,
@@ -1440,12 +1616,13 @@ img, svg { max-width: 100%; }
   }
 
   /* Map state */
-  let map = null, pinLayer = null, pinRenderQueued = false;
+  let map = null, pinLayer = null, chainPinLayer = null, pinRenderQueued = false;
   const markersById = new Map();
   let youMarker = null, accuracyCircle = null;
 
   /* Detail state */
   let detailPlace = null;
+  let detailChain = null;
   let detailIframe = null;
   let detailFrame = null;
   let detailStatusPill = null;
@@ -1605,29 +1782,58 @@ img, svg { max-width: 100%; }
   }
 
   function filteredPlaces() {
-    const q = state.query.trim().toLowerCase();
-    let list = places.filter(p => {
+    if (state.mode === 'chains') return [];
+    const qn = normText(state.query).trim();
+    return places.filter(p => {
       if (state.kind !== 'all' && p.kind !== state.kind) return false;
       if (state.halalOnly && !p.halal) return false;
       if (state.openOnly && !statusFor(p).showOpen) return false;
-      if (q) {
+      if (qn) {
         const creator = (p.tiktok && p.tiktok.creator) ? p.tiktok.creator : '';
-        const hay = (p.name + ' ' + p.area + ' ' + p.kind + ' ' + p.address + ' ' + creator).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        const hay = normText(p.name + ' ' + p.area + ' ' + p.kind + ' ' + p.address + ' ' + creator);
+        if (hay.indexOf(qn) === -1) return false;
       }
       return true;
     });
-    if (state.sort === 'near' && geoActive()) {
-      list = list.slice().sort((a, b) => (distTo(a) - distTo(b)) || (rankById.get(a.id) - rankById.get(b.id)));
-    }
-    return list;
   }
 
-  function updateListCount(n) {
+  function filteredChains() {
+    if (state.mode === 'viral') return [];
+    const qn = normText(state.query).trim();
+    return chains.filter(c => {
+      if (state.chain !== 'all' && c.chain !== state.chain) return false;
+      /* Halal filter: only chains that explicitly say yes pass it */
+      if (state.halalOnly && c.halal !== 'yes') return false;
+      /* Chains only have usual hours and holiday hours were not checked, so the Open filter hides them */
+      if (state.openOnly) return false;
+      if (state.kind !== 'all' && c.kind !== state.kind) return false;
+      if (qn) {
+        const hay = normText(c.chain + ' ' + (c.branch || '') + ' ' + (c.address || '') + ' ' + (c.kind || ''));
+        if (hay.indexOf(qn) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function halalLabel(v) { return v === 'yes' ? 'Halal' : v === 'part' ? 'Partly halal' : v === 'no' ? 'Not halal' : 'Not checked'; }
+  function halalStateEl(v) {
+    const tone = (v === 'yes' || v === 'part' || v === 'no') ? v : 'check';
+    return el('span', { class: 'halal-state halal-state--' + tone }, halalLabel(v));
+  }
+
+  function updateListCount(viralCount, chainShown, chainTotal) {
     if (!listCountEl) return;
     listCountEl.textContent = '';
-    if (hasFilters()) listCountEl.append(el('b', null, String(n)), ' of ' + places.length + ' spots');
-    else listCountEl.append(el('b', null, String(n)), ' spots');
+    const parts = [];
+    if (state.mode !== 'chains') {
+      const label = state.mode === 'viral' ? (viralCount === 1 ? ' spot' : ' spots') : ' viral';
+      parts.push(el('span', null, el('b', null, String(viralCount)), label));
+    }
+    if (state.mode !== 'viral') {
+      const label = chainShown < chainTotal ? ' of ' + chainTotal + ' chains' : (chainTotal === 1 ? ' chain' : ' chains');
+      parts.push(el('span', null, el('b', null, String(chainShown)), label));
+    }
+    parts.forEach((part, i) => { if (i) listCountEl.append(' · '); listCountEl.append(part); });
   }
 
   function buildCard(p) {
@@ -1687,12 +1893,56 @@ img, svg { max-width: 100%; }
     return card;
   }
 
+  function buildChainCard(c) {
+    const card = el('button', {
+      type: 'button',
+      class: 'card card--chain' + (state.selectedId === c.id ? ' is-selected' : ''),
+      dataset: { id: c.id }
+    });
+    const top = el('span', { class: 'ccard__top' });
+    top.append(el('span', { class: 'ccard__brand' }, c.chain), el('span', { class: 'ccard__kind' }, c.kind));
+    if (geoActive()) {
+      const km = distTo(c);
+      if (km != null) top.append(el('span', { class: 'card__dist', title: 'Distance from your live location' }, icon('near'), formatDist(km)));
+    }
+    const mid = el('span', { class: 'ccard__mid' });
+    mid.append(el('span', { class: 'ccard__ico', 'aria-hidden': 'true' }, c.emoji));
+    const txt = el('span', { class: 'card__txt' });
+    txt.append(
+      el('span', { class: 'card__name ccard__branch' }, c.branch || c.chain),
+      el('span', { class: 'card__meta' }, c.address || 'Address not listed')
+    );
+    mid.append(txt, el('span', { class: 'card__chev', 'aria-hidden': 'true' }, icon('chevron')));
+    const bot = el('span', { class: 'ccard__bot' });
+    bot.append(halalStateEl(c.halal));
+    if (c.usualHours) bot.append(el('span', { class: 'ccard__hours' }, 'Usual hours: ' + c.usualHours));
+    card.append(top, mid, bot);
+    card.addEventListener('click', () => openChainPanel(c.id, { fly: true }));
+    return card;
+  }
+
+  function chainMoreButton(chainTotal) {
+    const btn = el('button', {
+      type: 'button', class: 'more-btn chain-more',
+      'aria-expanded': state.showAllChains ? 'true' : 'false'
+    }, state.showAllChains ? 'Show fewer chains' : 'Show all ' + chainTotal + ' chain branches');
+    btn.addEventListener('click', () => {
+      state.showAllChains = !state.showAllChains;
+      renderList();
+      const again = listEl.querySelector('.chain-more');
+      if (again) { try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); } }
+    });
+    return btn;
+  }
+
   function buildEmpty() {
     const box = el('div', { class: 'empty' });
     box.append(
       el('div', { class: 'empty__ico', 'aria-hidden': 'true' }, '🍽️'),
       el('h3', null, 'No spots match'),
-      el('p', null, 'Try a different search, or clear a filter — some places are closed on the selected day.')
+      el('p', null, state.openOnly && state.mode !== 'viral'
+        ? 'Try a different search or day, or clear a filter. Chain branches only have usual hours and holiday hours were not checked, so they are hidden while “Open” is on.'
+        : 'Try a different search, or clear a filter — some places are closed on the selected day.')
     );
     const clear = el('button', { type: 'button', class: 'btn btn--ghost' }, 'Clear filters');
     clear.addEventListener('click', clearFilters);
@@ -1702,12 +1952,50 @@ img, svg { max-width: 100%; }
 
   function renderList() {
     if (!listEl) return;
-    const list = filteredPlaces();
-    updateListCount(list.length);
+    const near = state.sort === 'near' && geoActive();
+    const virals = filteredPlaces();
+    const chainHits = filteredChains();
+
+    const viralEntries = virals.map((p, i) => ({ type: 'viral', item: p, rank: i, dist: geoActive() ? distTo(p) : null }));
+    const chainEntries = chainHits.map(c => ({ type: 'chain', item: c, rank: 0, dist: geoActive() ? distTo(c) : null }));
+    if (near) {
+      chainEntries.sort((a, b) => (a.dist - b.dist) || a.item.chain.localeCompare(b.item.chain) || (a.item.branch || '').localeCompare(b.item.branch || '') || a.item.id.localeCompare(b.item.id));
+    } else {
+      chainEntries.sort((a, b) => a.item.chain.localeCompare(b.item.chain) || (a.item.branch || '').localeCompare(b.item.branch || '') || a.item.id.localeCompare(b.item.id));
+    }
+    const chainTotal = chainEntries.length;
+    /* Cap chain cards: nearest ones once location is known, otherwise the first alphabetical ones */
+    const chainShown = state.showAllChains ? chainEntries : chainEntries.slice(0, CHAIN_PAGE_SIZE);
+    const showMore = chainShown.length < chainTotal;
+
+    let entries;
+    if (near) {
+      entries = viralEntries.concat(chainShown).sort((a, b) =>
+        (a.dist - b.dist) ||
+        (a.type === b.type ? 0 : (a.type === 'viral' ? -1 : 1)) ||
+        (a.rank - b.rank));
+    } else {
+      entries = viralEntries.concat(chainShown);
+    }
+
+    updateListCount(viralEntries.length, chainShown.length, chainTotal);
     listEl.textContent = '';
-    if (!list.length) { listEl.append(buildEmpty()); return; }
+    if (!entries.length) { listEl.append(buildEmpty()); return; }
+
     const frag = document.createDocumentFragment();
-    list.forEach(p => frag.append(buildCard(p)));
+    const sepAfter = !near && viralEntries.length > 0 && chainShown.length > 0;
+    let sepDone = !sepAfter;
+    entries.forEach(e => {
+      if (!sepDone && e.type === 'chain') {
+        frag.append(el('div', { class: 'list-sep' },
+          el('span', { class: 'list-sep__t' }, 'Famous chains'),
+          el('span', { class: 'list-sep__n' }, chainTotal + (chainTotal === 1 ? ' branch' : ' branches'))
+        ));
+        sepDone = true;
+      }
+      frag.append(e.type === 'viral' ? buildCard(e.item) : buildChainCard(e.item));
+    });
+    if (showMore) frag.append(chainMoreButton(chainTotal));
     listEl.append(frag);
   }
 
@@ -1736,12 +2024,17 @@ img, svg { max-width: 100%; }
   function renderKindChips() {
     if (!kindChipsEl) return;
     kindChipsEl.textContent = '';
+    /* Counts follow what is switched on: viral spots, the chosen chain(s), or both */
+    const source = [];
+    if (state.mode !== 'chains') places.forEach(p => source.push(p));
+    if (state.mode !== 'viral') chains.forEach(c => { if (state.chain === 'all' || c.chain === state.chain) source.push(c); });
     const counts = new Map();
-    places.forEach(p => counts.set(p.kind, (counts.get(p.kind) || 0) + 1));
+    source.forEach(item => counts.set(item.kind, (counts.get(item.kind) || 0) + 1));
+    if (state.kind !== 'all' && !counts.has(state.kind)) state.kind = 'all';
     const kinds = Array.from(counts.keys()).sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b));
 
     const all = el('button', { type: 'button', class: 'chip', dataset: { kind: 'all' }, 'aria-pressed': state.kind === 'all' ? 'true' : 'false' },
-      el('span', null, 'All'), el('span', { class: 'chip__n' }, String(places.length)));
+      el('span', null, 'All'), el('span', { class: 'chip__n' }, String(source.length)));
     kindChipsEl.append(all);
 
     kinds.forEach(k => {
@@ -1761,6 +2054,57 @@ img, svg { max-width: 100%; }
         refreshAfterFilter();
       });
     });
+  }
+
+  function renderChainSelect() {
+    if (!chainSelect) return;
+    chainSelect.textContent = '';
+    const counts = new Map();
+    chains.forEach(c => counts.set(c.chain, (counts.get(c.chain) || 0) + 1));
+    const names = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+    chainSelect.append(el('option', { value: 'all' }, 'All chains (' + chains.length + ')'));
+    names.forEach(name => chainSelect.append(el('option', { value: name }, name + ' (' + counts.get(name) + ')')));
+    chainSelect.value = state.chain;
+  }
+
+  function applySourceChange() {
+    state.showAllChains = false;
+    renderKindChips();
+    syncControls();
+    if (listWrapEl && listWrapEl.scrollTop) listWrapEl.scrollTop = 0;
+    renderList();
+    renderPins();
+    renderChainPins();
+  }
+
+  function setSourceMode(mode) {
+    if (mode !== 'both' && mode !== 'viral' && mode !== 'chains') return;
+    if (state.mode === mode && state.chain === 'all') return;
+    state.mode = mode;
+    state.chain = 'all';
+    applySourceChange();
+  }
+
+  /* Bring a picked chain into view: all of its branches, or — when live location is on —
+     the person's location plus the three nearest branches of that chain. Padding keeps the
+     fitted pins clear of the on-map UI (controls, hint, map key, attribution) on phones and laptops. */
+  function fitChainOnMap(chainName) {
+    if (!map || !window.L) return;
+    const branches = chains.filter(c => c.chain === chainName);
+    if (!branches.length) return;
+    const pts = [];
+    if (geoActive()) {
+      pts.push([geo.lat, geo.lng]);
+      branches.slice().sort((a, b) => distTo(a) - distTo(b)).slice(0, 3).forEach(c => pts.push([c.lat, c.lng]));
+    } else {
+      branches.forEach(c => pts.push([c.lat, c.lng]));
+    }
+    const isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 979px)').matches;
+    const pad = isPhone
+      ? { paddingTopLeft: L.point(20, 24), paddingBottomRight: L.point(76, 64) }
+      : { paddingTopLeft: L.point(32, 58), paddingBottomRight: L.point(76, 78) };
+    pad.maxZoom = 14;
+    map.fitBounds(L.latLngBounds(pts), pad);
   }
 
   function renderDays() {
@@ -1823,6 +2167,7 @@ img, svg { max-width: 100%; }
     syncControls();
     renderList();
     renderPins();
+    renderChainPins();
   }
 
   function syncControls() {
@@ -1831,6 +2176,13 @@ img, svg { max-width: 100%; }
     if (openToggleLabel) openToggleLabel.textContent = isLive() ? 'Open now' : 'Open ' + dayDowNum(state.day);
     if (resetBtn) resetBtn.hidden = !hasFilters();
     if (searchClear) searchClear.hidden = !state.query;
+    if (sourceRow) sourceRow.classList.toggle('is-viral', state.mode === 'viral');
+    modeBtns.forEach(btn => {
+      const on = btn.dataset.mode === state.mode;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (chainSelect) chainSelect.value = state.chain;
     if (kindChipsEl) {
       kindChipsEl.querySelectorAll('.chip').forEach(ch => {
         const on = (ch.dataset.kind || 'all') === state.kind;
@@ -1855,10 +2207,12 @@ img, svg { max-width: 100%; }
   }
 
   function refreshAfterFilter() {
+    state.showAllChains = false;
     syncControls();
     if (listWrapEl && listWrapEl.scrollTop) listWrapEl.scrollTop = 0;
     renderList();
     renderPins();
+    renderChainPins();
   }
 
   function clearFilters() {
@@ -1962,7 +2316,7 @@ img, svg { max-width: 100%; }
       } catch (err) {
         if (window.console) console.error(err);
         if (map) { try { map.remove(); } catch (e) {} }
-        map = null; pinLayer = null; markersById.clear(); youMarker = null; accuracyCircle = null;
+        map = null; pinLayer = null; chainPinLayer = null; markersById.clear(); youMarker = null; accuracyCircle = null;
         showMapFail();
       }
     });
@@ -2068,23 +2422,116 @@ img, svg { max-width: 100%; }
       root.setAttribute('role', 'button');
       root.setAttribute('aria-label', n + ' spots' + (label !== 'spots' ? ' in ' + label : '') + (hasOpen ? '' : ' (closed on the chosen day)') + ' — zoom in');
     });
-    m.on('click', () => {
-      if (!map) return;
-      const bounds = L.latLngBounds(items.map(p => [p.lat, p.lng]));
-      const z = map.getZoom();
-      if (z >= 17) { map.setView(bounds.getCenter(), 18); return; }
-      /* If fitting these places would barely zoom in (e.g. a cluster of everything when zoomed out),
-         step in two levels instead, so every tap gets noticeably closer. */
-      if (map.getBoundsZoom(bounds) <= z + 0.5) map.setView(bounds.getCenter(), Math.min(z + 2, 18));
-      else map.fitBounds(bounds, { padding: [70, 70], maxZoom: 17 });
+    m.on('click', () => zoomToItems(items));
+    return m;
+  }
+
+  /* Shared by viral and chain clusters: every tap gets noticeably closer */
+  function zoomToItems(items) {
+    if (!map) return;
+    const bounds = L.latLngBounds(items.map(p => [p.lat, p.lng]));
+    const z = map.getZoom();
+    if (z >= 17) { map.setView(bounds.getCenter(), 18); return; }
+    /* If fitting these places would barely zoom in (e.g. a cluster of everything when zoomed out),
+       step in two levels instead so every tap gets noticeably closer. */
+    if (map.getBoundsZoom(bounds) <= z + 0.5) map.setView(bounds.getCenter(), Math.min(z + 2, 18));
+    else map.fitBounds(bounds, { padding: [70, 70], maxZoom: 17 });
+  }
+
+  /* ---- Famous-chain pins: only branches in view are drawn, grouped into small dark pills ---- */
+  function chainSingleMarker(c) {
+    const selected = c.id === state.selectedId;
+    /* The icon element is 32px for an easy tap target; the visible emoji disc inside is only 22px */
+    const node = el('div', { class: 'cmark-wrap' },
+      el('div', { class: 'cmark' + (selected ? ' is-selected' : ''), 'aria-hidden': 'true' }, c.emoji));
+    const m = L.marker([c.lat, c.lng], {
+      icon: L.divIcon({ className: 'chain-marker', html: node, iconSize: [32, 32], iconAnchor: [16, 16] }),
+      keyboard: true, pane: 'chainPane'
+    });
+    m.on('click', () => openChainPanel(c.id, { fly: false }));
+    m.on('add', () => {
+      const root = m.getElement();
+      if (!root) return;
+      root.setAttribute('role', 'button');
+      root.setAttribute('aria-label', c.chain + ', ' + c.branch + ' — chain branch. Open details');
     });
     return m;
+  }
+
+  function chainClusterMarker(items) {
+    const n = items.length;
+    const first = items[0];
+    const sameChain = items.every(c => c.chain === first.chain);
+    const pill = el('div', { class: 'ccluster', 'aria-hidden': 'true' });
+    if (sameChain && first.emoji) pill.append(el('span', { class: 'ccluster__emoji' }, first.emoji));
+    pill.append(el('span', { class: 'ccluster__n' }, String(n)));
+    const lat = items.reduce((s, c) => s + c.lat, 0) / n;
+    const lng = items.reduce((s, c) => s + c.lng, 0) / n;
+    const m = L.marker([lat, lng], {
+      icon: L.divIcon({ className: 'chain-cluster-marker', html: el('div', { class: 'ccluster-wrap' }, pill), iconSize: [64, 30], iconAnchor: [32, 15] }),
+      keyboard: true, pane: 'chainPane'
+    });
+    m.on('add', () => {
+      const root = m.getElement();
+      if (!root) return;
+      root.setAttribute('role', 'button');
+      root.setAttribute('aria-label', n + ' chain branches' + (sameChain ? ' including ' + first.chain : '') + ' — zoom in');
+    });
+    m.on('click', () => zoomToItems(items));
+    return m;
+  }
+
+  function renderChainPins() {
+    if (!map || !chainPinLayer || !window.L) return;
+    chainPinLayer.clearLayers();
+    const src = filteredChains();
+    if (!src.length) return;
+    const b = map.getBounds();
+    if (!b) return;
+    const sw = b.getSouthWest(), ne = b.getNorthEast();
+    const padLat = (ne.lat - sw.lat) * 0.06;
+    const padLng = (ne.lng - sw.lng) * 0.06;
+    /* Viewport culling: only chains inside (a little beyond) the visible map are projected and grouped */
+    const items = [];
+    for (const c of src) {
+      if (c.lat < sw.lat - padLat || c.lat > ne.lat + padLat || c.lng < sw.lng - padLng || c.lng > ne.lng + padLng) continue;
+      const pt = map.latLngToContainerPoint([c.lat, c.lng]);
+      items.push({ c: c, x: pt.x, y: pt.y });
+    }
+    if (!items.length) return;
+
+    items.sort((a, b2) =>
+      ((a.c.id === state.selectedId ? 0 : 1) - (b2.c.id === state.selectedId ? 0 : 1)) ||
+      a.c.chain.localeCompare(b2.c.chain) || (a.c.branch || '').localeCompare(b2.c.branch || '') || a.c.id.localeCompare(b2.c.id));
+
+    const R = 36;
+    const clusters = [];
+    for (const it of items) {
+      let best = null, bestD = Infinity;
+      for (const cl of clusters) {
+        if (cl.locked) continue;
+        const d = Math.hypot(cl.cx - it.x, cl.cy - it.y);
+        if (d < R && d < bestD) { bestD = d; best = cl; }
+      }
+      if (best) {
+        const count = best.items.length;
+        best.items.push(it.c);
+        best.cx = (best.cx * count + it.x) / (count + 1);
+        best.cy = (best.cy * count + it.y) / (count + 1);
+      } else {
+        clusters.push({ cx: it.x, cy: it.y, items: [it.c], locked: it.c.id === state.selectedId });
+      }
+    }
+    for (const cl of clusters) {
+      if (cl.items.length === 1) chainPinLayer.addLayer(chainSingleMarker(cl.items[0]));
+      else chainPinLayer.addLayer(chainClusterMarker(cl.items));
+    }
   }
 
   function schedulePins() {
     if (pinRenderQueued) return;
     pinRenderQueued = true;
-    requestAnimationFrame(() => { pinRenderQueued = false; renderPins(); });
+    requestAnimationFrame(() => { pinRenderQueued = false; renderPins(); renderChainPins(); });
   }
 
   function renderPins() {
@@ -2171,7 +2618,13 @@ img, svg { max-width: 100%; }
       map.createPane('youPane');
       map.getPane('youPane').style.zIndex = '450';
     }
+    /* Chain branches sit in their own pane BELOW the viral pins, so viral spots always stay on top */
+    if (!map.getPane('chainPane')) {
+      map.createPane('chainPane');
+      map.getPane('chainPane').style.zIndex = '560';
+    }
     pinLayer = L.layerGroup().addTo(map);
+    chainPinLayer = L.layerGroup().addTo(map);
     ensureMarkers();
     if (geoActive()) updateUserMarker(true);
 
@@ -2648,6 +3101,41 @@ img, svg { max-width: 100%; }
     }
   }
 
+  function copyAddressButton(text) {
+    const btn = el('button', { class: 'btn btn--ghost', type: 'button' }, icon('copy'), el('span', null, 'Copy address'));
+    let copyTimer = null;
+    btn.addEventListener('click', () => {
+      const label = btn.querySelector('span:last-child');
+      const done = () => {
+        if (copyTimer) clearTimeout(copyTimer);
+        if (label) label.textContent = 'Copied!';
+        btn.classList.add('is-done');
+        copyTimer = setTimeout(() => {
+          if (label) label.textContent = 'Copy address';
+          btn.classList.remove('is-done');
+        }, 1800);
+      };
+      const legacy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch (e) { if (label) label.textContent = 'Couldn’t copy'; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(legacy);
+      } else legacy();
+    });
+    return btn;
+  }
+
   function buildDetail(p) {
     const box = dialogEl;
     if (!box) return;
@@ -2712,38 +3200,7 @@ img, svg { max-width: 100%; }
       el('a', { class: 'btn btn--primary', href: p.maps, target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), 'Open in Google Maps'),
       el('a', { class: 'btn btn--ghost', href: p.tiktok.url, target: '_blank', rel: 'noopener noreferrer' }, icon('play'), 'Open TikTok video')
     );
-    const copyBtn = el('button', { class: 'btn btn--ghost', type: 'button' }, icon('copy'), el('span', null, 'Copy address'));
-    let copyTimer = null;
-    copyBtn.addEventListener('click', () => {
-      const label = copyBtn.querySelector('span:last-child');
-      const done = () => {
-        if (copyTimer) clearTimeout(copyTimer);
-        if (label) label.textContent = 'Copied!';
-        copyBtn.classList.add('is-done');
-        copyTimer = setTimeout(() => {
-          if (label) label.textContent = 'Copy address';
-          copyBtn.classList.remove('is-done');
-        }, 1800);
-      };
-      const legacy = () => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = p.address;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          done();
-        } catch (e) { if (label) label.textContent = 'Couldn’t copy'; }
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(p.address).then(done).catch(legacy);
-      } else legacy();
-    });
-    actions.append(copyBtn);
+    if (p.address) actions.append(copyAddressButton(p.address));
     bodyCol.append(actions);
 
     if (p.note) {
@@ -2801,6 +3258,102 @@ img, svg { max-width: 100%; }
     box.append(closeBtn, videoCol, bodyCol);
   }
 
+  /* Simple panel for a famous-chain branch: name, branch, address, halal note, usual hours, distance, maps link */
+  function buildChainPanel(c) {
+    const box = dialogEl;
+    if (!box) return;
+    const oldFrame = box.querySelector('iframe');
+    if (oldFrame) oldFrame.src = 'about:blank';
+    box.textContent = '';
+    detailIframe = null;
+    detailFrame = null;
+    detailStatusPill = null;
+    resetPlayerState();
+
+    const panel = el('div', { class: 'chain-panel' });
+
+    const head = el('div', { class: 'chain-panel__head' });
+    head.append(el('span', { class: 'chain-panel__ico', 'aria-hidden': 'true' }, c.emoji));
+    const ht = el('div', { class: 'chain-panel__ht' });
+    ht.append(el('p', { class: 'chain-panel__eyebrow' }, 'Famous chain · ' + c.kind));
+    ht.append(el('h2', { class: 'd-title chain-panel__title', id: 'detailTitle' }, c.chain));
+    head.append(ht);
+    panel.append(head);
+    panel.append(el('p', { class: 'chain-panel__branch' }, c.branch || 'London branch'));
+    panel.append(el('p', { class: 'd-address chain-panel__addr' }, icon('pin'), el('span', null, c.address || 'Address not listed for this branch')));
+
+    if (geoActive()) {
+      const km = distTo(c);
+      if (km != null) panel.append(el('p', { class: 'chain-panel__dist' }, icon('near'), el('span', null, formatDist(km) + ' from your live location')));
+    }
+
+    const actions = el('div', { class: 'd-actions' });
+    actions.append(el('a', { class: 'btn btn--primary', href: c.maps, target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), 'Open in Google Maps'));
+    if (c.address) actions.append(copyAddressButton(c.address));
+    panel.append(actions);
+
+    /* Halal: the chain's own claim, shown in full every time */
+    const halalBox = el('div', { class: 'chain-info chain-halal' });
+    halalBox.append(el('span', { class: 'chain-info__k' }, 'Halal'), halalStateEl(c.halal));
+    if (c.halalNote) halalBox.append(el('p', { class: 'chain-info__t' }, c.halalNote));
+    panel.append(halalBox);
+
+    /* Hours: usual hours only — say clearly that holiday hours were not checked */
+    const hoursBox = el('div', { class: 'chain-info chain-hours' });
+    hoursBox.append(el('span', { class: 'chain-info__k' }, 'Usual hours'));
+    if (c.usualHours) {
+      hoursBox.append(el('p', { class: 'chain-info__t chain-info__t--strong' }, c.usualHours));
+      hoursBox.append(el('p', { class: 'chain-note' }, 'Usual hours only — holiday hours for this branch weren’t checked, so call or check before you go.'));
+    } else {
+      hoursBox.append(el('p', { class: 'chain-info__t' }, 'No usual hours listed for this branch.'));
+      hoursBox.append(el('p', { class: 'chain-note' }, 'Holiday hours weren’t checked — call or check before you go.'));
+    }
+    panel.append(hoursBox);
+
+    panel.append(el('p', { class: 'chain-panel__src' }, 'Chain branch, not a TikTok-viral spot. Location from OpenStreetMap contributors; halal note is what the chain says.'));
+
+    const closeBtn = el('button', { class: 'detail-close', type: 'button', 'aria-label': 'Close chain details' }, icon('close'));
+    closeBtn.addEventListener('click', closeDetail);
+    box.append(closeBtn, panel);
+  }
+
+  function openChainPanel(id, opts) {
+    opts = opts || {};
+    const c = chainsById.get(id);
+    if (!c || !detailEl || !dialogEl) return;
+    if (detailCloseTimer) { clearTimeout(detailCloseTimer); detailCloseTimer = null; }
+    const wasShown = !detailEl.hidden && detailEl.classList.contains('is-open');
+    if (!wasShown) lastFocus = document.activeElement;
+    hintGone = true;
+    updateHint();
+    closeLegend();
+    if (msgEl && !msgEl.hidden) hideMapMsg();
+
+    state.selectedId = id;
+    detailPlace = null;
+    detailChain = c;
+    detailShowAll = false;
+
+    dialogEl.classList.add('detail-dialog--chain');
+    buildChainPanel(c);
+    markSelectedCard();
+
+    detailEl.hidden = false;
+    detailEl.classList.add('is-chain');
+    document.body.classList.add('detail-open');
+    if (!wasShown) void detailEl.offsetWidth;
+    detailEl.classList.add('is-open');
+
+    const closeBtn = detailEl.querySelector('.detail-close');
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+
+    if (map) {
+      renderPins();
+      renderChainPins();
+      if (opts.fly) map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
+    }
+  }
+
   function openDetail(id, opts) {
     opts = opts || {};
     const p = byId.get(id);
@@ -2817,8 +3370,11 @@ img, svg { max-width: 100%; }
     const changed = detailPlace !== p;
     state.selectedId = id;
     detailPlace = p;
+    detailChain = null;
     if (changed) detailShowAll = false;
 
+    dialogEl.classList.remove('detail-dialog--chain');
+    detailEl.classList.remove('is-chain');
     buildDetail(p);
     markSelectedCard();
 
@@ -2832,6 +3388,7 @@ img, svg { max-width: 100%; }
 
     if (map) {
       renderPins();
+      renderChainPins();
       if (opts.fly) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
     }
   }
@@ -2845,8 +3402,9 @@ img, svg { max-width: 100%; }
     if (detailCloseTimer) clearTimeout(detailCloseTimer);
     detailCloseTimer = setTimeout(() => {
       detailEl.hidden = true;
-      if (dialogEl) dialogEl.textContent = '';
-      detailPlace = null; detailIframe = null; detailFrame = null; detailStatusPill = null;
+      detailEl.classList.remove('is-chain');
+      if (dialogEl) { dialogEl.textContent = ''; dialogEl.classList.remove('detail-dialog--chain'); }
+      detailPlace = null; detailChain = null; detailIframe = null; detailFrame = null; detailStatusPill = null;
       resetPlayerState();
       detailCloseTimer = null;
     }, 230);
@@ -2909,6 +3467,7 @@ img, svg { max-width: 100%; }
       syncControls();
       renderList();
       renderPins();
+      renderChainPins();
     }
     if (isLive()) {
       updateDayHeader();
@@ -2950,14 +3509,34 @@ img, svg { max-width: 100%; }
       halalToggle.addEventListener('click', () => { state.halalOnly = !state.halalOnly; refreshAfterFilter(); });
     }
     if (resetBtn) resetBtn.addEventListener('click', clearFilters);
+    modeBtns.forEach(btn => btn.addEventListener('click', () => setSourceMode(btn.dataset.mode)));
+    if (chainSelect) {
+      chainSelect.addEventListener('change', () => {
+        state.chain = chainSelect.value || 'all';
+        if (state.chain !== 'all') {
+          /* Picking one chain shows only that chain and brings its branches into view */
+          state.mode = 'chains';
+          applySourceChange();
+          fitChainOnMap(state.chain);
+        } else {
+          /* Back to "All chains": leave the map where it is and show both kinds again */
+          state.mode = 'both';
+          applySourceChange();
+        }
+      });
+    }
     if (sortViral) sortViral.addEventListener('click', () => setSort('viral'));
     if (sortNear) sortNear.addEventListener('click', () => setSort('near'));
     if (locateBtn) locateBtn.addEventListener('click', () => requestLocation());
     if (allBtn) {
       allBtn.addEventListener('click', () => {
         if (!map) return;
-        /* Show every spot in London; tap the clusters that form to zoom back in */
-        map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { padding: [28, 28] });
+        /* Show everything currently switched on across London; tap the clusters to zoom back in */
+        const pts = [];
+        filteredPlaces().forEach(p => pts.push([p.lat, p.lng]));
+        filteredChains().forEach(c => pts.push([c.lat, c.lng]));
+        if (!pts.length) places.forEach(p => pts.push([p.lat, p.lng]));
+        map.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 16 });
       });
     }
     if (zoomInBtn) zoomInBtn.addEventListener('click', () => { if (map) map.zoomIn(); });
@@ -3005,6 +3584,7 @@ img, svg { max-width: 100%; }
   /*  Boot                                                               */
   /* ================================================================== */
   function initUI() {
+    renderChainSelect();
     renderKindChips();
     renderDays();
     updateDayHeader();
@@ -3014,7 +3594,9 @@ img, svg { max-width: 100%; }
     updateHint();
     renderList();
     const lt = $('mapLoadingText');
-    if (lt) lt.textContent = 'Pinning ' + places.length + ' spots on the map…';
+    if (lt) lt.textContent = chains.length
+      ? 'Pinning ' + places.length + ' viral spots and ' + chains.length + ' chain branches…'
+      : 'Pinning ' + places.length + ' spots on the map…';
   }
 
   if (!rawPlaces.length) {
