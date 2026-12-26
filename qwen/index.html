@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131a">
+<meta name="description" content="London's most viral TikTok food places on a map — videos, top comments, prices, opening hours and your live location.">
+<title>Viral Eats London — TikTok food spots on a map</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{
+    --bg:#0d0f13;
+    --panel:#151821;
+    --panel2:#1c2029;
+    --line:#272c37;
+    --text:#eef1f6;
+    --muted:#98a1b0;
+    --red:#fe2c55;
+    --cyan:#25f4ee;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --blue:#3b82f6;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  button{font-family:inherit}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+
+  /* ---------- Header ---------- */
+  header{
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 16px;
+    border-bottom:1px solid var(--line);
+    background:#10131a;
+    z-index:40;
+  }
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+  .brand-mark{font-size:22px;line-height:1}
+  .brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+  .brand h1 .accent{
+    background:linear-gradient(90deg,var(--cyan),var(--red));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  #todayChip{
+    font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    padding:4px 10px;background:var(--panel2);white-space:nowrap;
+  }
+  .ghost-btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer;transition:border-color .15s;
+  }
+  .ghost-btn:hover{border-color:#3b4352}
+  #listToggle{display:none}
+
+  /* ---------- Layout ---------- */
+  main{flex:1;display:flex;min-height:0;position:relative}
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{
+    width:376px;flex:none;min-height:0;
+    display:flex;flex-direction:column;
+    background:var(--panel);border-right:1px solid var(--line);
+  }
+  .side-tools{padding:12px 12px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+  .search{position:relative}
+  .search input{
+    width:100%;padding:10px 12px 10px 34px;
+    border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:14px;outline:none;
+  }
+  .search input::placeholder{color:#6b7482}
+  .search input:focus{border-color:var(--red)}
+  .search::before{
+    content:"\2315";position:absolute;left:11px;top:50%;transform:translateY(-52%);
+    color:var(--muted);font-size:16px;
+  }
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .chip{
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;
+    transition:all .15s;
+  }
+  .chip:hover{color:var(--text);border-color:#3b4352}
+  .chip.on{background:rgba(254,44,85,.14);border-color:var(--red);color:#ff8aa3}
+  .side-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #sortSel,#chainSel{
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-size:12.5px;outline:none;
+  }
+  #chainSel{max-width:170px}
+  .count{font-size:12px;color:var(--muted)}
+  #sideClose{display:none}
+
+  #list{flex:1;overflow-y:auto;margin:0;padding:10px 12px 18px;list-style:none}
+  .spot{
+    display:flex;flex-direction:column;gap:4px;
+    padding:11px 12px;margin-bottom:8px;
+    border:1px solid var(--line);border-radius:12px;
+    background:var(--panel2);cursor:pointer;
+    transition:transform .15s,border-color .15s;
+  }
+  .spot:hover{border-color:#3b4352;transform:translateY(-1px)}
+  .spot.active{border-color:var(--red)}
+  .spot-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .spot-name{font-weight:650;font-size:14.5px}
+  .spot-price{color:var(--muted);font-size:12.5px;font-weight:650;white-space:nowrap}
+  .spot-meta{color:var(--muted);font-size:12.5px}
+  .status-line{font-size:12.5px;font-weight:600}
+  .status-line.is-open{color:var(--green)}
+  .status-line.is-closed{color:#8b93a1}
+  .status-line.is-unknown{color:#8b93a1}
+  .spot-viral{font-size:11.5px;color:#7d8694}
+  .spot-dist{font-size:11.5px;color:#8ab4f8;font-weight:600}
+  .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* ---------- Map ---------- */
+  #mapwrap{flex:1;position:relative;min-width:0;background:#0a0c10}
+  #map{position:absolute;inset:0}
+  .map-controls{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+  .map-btn{
+    width:42px;height:42px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(16,19,26,.88);color:#e8ebf1;
+    font-size:18px;cursor:pointer;backdrop-filter:blur(6px);
+    box-shadow:0 2px 10px rgba(0,0,0,.35);
+    transition:background .15s,transform .15s;
+  }
+  .map-btn:hover{transform:translateY(-1px);background:rgba(30,35,46,.95)}
+  .map-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .legend{
+    position:absolute;left:12px;bottom:14px;z-index:5;
+    background:rgba(16,19,26,.88);backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.1);border-radius:10px;
+    padding:8px 11px;font-size:11.5px;color:#cfd6e0;
+    display:flex;flex-direction:column;gap:4px;
+    box-shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  .legend div{display:flex;align-items:center;gap:7px}
+  .lg-pin{width:12px;height:12px;border-radius:50%;flex:none}
+  .lg-pin.open{background:var(--red)}
+  .lg-pin.closed{background:#59616e}
+  .lg-price{font-weight:800;letter-spacing:.5px;flex:none}
+  .lg-dot{width:12px;height:12px;border-radius:50%;background:rgba(17,21,28,.92);border:2px solid #fff;flex:none}
+  #toast{
+    position:absolute;top:14px;left:50%;transform:translate(-50%,0);z-index:9;
+    background:#1b1f28;border:1px solid var(--line);color:var(--text);
+    padding:9px 15px;border-radius:999px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    max-width:86%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,6px)}
+  .map-fallback{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:24px;color:var(--muted);font-size:14px;z-index:4;
+  }
+
+  /* ---------- Pins ---------- */
+  .pin-anchor{padding-bottom:7px;z-index:2} /* viral pins sit above chain pins */
+  .pin-anchor.active{z-index:20}
+  .pin{
+    position:relative;display:block;width:34px;height:34px;padding:0;
+    border:2.5px solid #fff;border-radius:50% 50% 50% 0;
+    background:linear-gradient(135deg,#ff4d6d,var(--red));
+    transform:rotate(-45deg);cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+    transition:transform .18s,box-shadow .18s;
+  }
+  .pin:hover{transform:rotate(-45deg) scale(1.1)}
+  .pin.closed{background:#59616e}
+  .pin.cluster{background:linear-gradient(135deg,#4cc3ff,#2563eb)}
+  .pin.cluster .glyph{font-size:12px}
+
+  /* ---------- Chain branch pins (small, round, emoji — distinct from viral pins) ---------- */
+  .cpin{
+    display:flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;border-radius:50%;
+    background:rgba(17,21,28,.92);border:2px solid #fff;
+    font-size:13px;line-height:1;cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);
+    transition:transform .15s,box-shadow .15s;
+  }
+  .cpin:hover{transform:scale(1.12)}
+  .cpin .cnt{font-size:11px;font-weight:700;color:#fff}
+  .cpin-anchor{z-index:1}
+  .cpin-anchor.active{z-index:20}
+  .cpin-anchor.active .cpin{box-shadow:0 0 0 4px rgba(37,244,238,.55)}
+  .pin-anchor.active .pin{
+    transform:rotate(-45deg) scale(1.22);
+    box-shadow:0 0 0 4px rgba(37,244,238,.55),0 4px 14px rgba(0,0,0,.5);
+  }
+  .pin .glyph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    transform:rotate(45deg);color:#fff;font-size:9px;font-weight:800;letter-spacing:.3px;
+  }
+
+  /* ---------- Live location dot ---------- */
+  .me-dot{
+    position:relative;width:16px;height:16px;border-radius:50%;
+    background:var(--blue);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);
+  }
+  .me-dot::after{
+    content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;
+    margin:-18px 0 0 -18px;border-radius:50%;
+    background:rgba(59,130,246,.35);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+
+  /* ---------- Detail panel ---------- */
+  #detail{
+    position:fixed;z-index:60;display:flex;flex-direction:column;
+    background:var(--panel);border:1px solid var(--line);
+    box-shadow:0 18px 60px rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.25,1),opacity .25s,visibility .3s;
+  }
+  @media (min-width:900px){
+    #detail{left:14px;top:74px;bottom:14px;width:402px;border-radius:18px;transform:translateX(calc(-100% - 30px))}
+  }
+  @media (max-width:899px){
+    #detail{left:0;right:0;bottom:0;width:auto;max-height:86vh;max-height:86dvh;border-radius:18px 18px 0 0;transform:translateY(105%)}
+  }
+  body.detail-open #detail{opacity:1;visibility:visible;transform:none}
+  .detail-grip{display:none}
+  .detail-head{
+    flex:none;display:flex;align-items:flex-start;gap:10px;
+    padding:14px 14px 10px 18px;border-bottom:1px solid var(--line);
+  }
+  .detail-head h2{margin:0;font-size:18px;line-height:1.25}
+  .detail-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .icon-btn{
+    margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    font-size:14px;cursor:pointer;transition:background .15s;
+  }
+  .icon-btn:hover{background:#262c38}
+  .detail-body{overflow-y:auto;padding:14px 18px 24px;display:flex;flex-direction:column;gap:13px}
+  .detail-body > *{flex-shrink:0} /* nothing in the panel may shrink (week strip, video, callouts…) */
+
+  .dchips{display:flex;gap:6px;flex-wrap:wrap}
+  .dchip{font-size:12px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);background:var(--panel2);color:#d6dbe4}
+  .dchip.halal{border-color:#2f6f4f;background:rgba(52,211,153,.12);color:#6ee7b7}
+  .dchip.part{border-color:#7c5e19;background:rgba(251,191,36,.12);color:#fcd34d}
+  #dChainBox{display:flex;flex-direction:column;gap:8px}
+  .hchip{font-size:10.5px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .hchip.yes{border-color:#2f6f4f;background:rgba(52,211,153,.12);color:#6ee7b7}
+  .hchip.part{border-color:#7c5e19;background:rgba(251,191,36,.12);color:#fcd34d}
+
+  .warn{
+    font-size:12.5px;color:var(--amber);
+    background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);
+    border-radius:10px;padding:8px 11px;
+  }
+  .callout{border-radius:12px;padding:10px 12px}
+  .say-callout{background:var(--panel2);border:1px solid var(--line)}
+  .say-callout strong{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+  .say-callout p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+  .note-callout{background:rgba(37,244,238,.07);border:1px solid rgba(37,244,238,.3)}
+  .note-callout p{margin:0;font-size:13px;line-height:1.5;color:#d7f5f3}
+
+  .week{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .day{
+    flex:none;border:1px solid var(--line);border-radius:10px;
+    padding:6px 9px;font-size:10.5px;color:var(--muted);
+    text-align:center;background:var(--panel2);white-space:nowrap;
+  }
+  .day b{display:block;color:var(--text);font-size:11.5px;margin-bottom:2px}
+  .day.today{border-color:var(--cyan)}
+  .day .wdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .day .wdot.open{background:var(--green)}
+  .day .wdot.shut{background:#59616e}
+
+  .video-wrap{align-self:center;width:min(100%,340px);display:flex;flex-direction:column;gap:8px}
+  .video-frame{
+    position:relative;aspect-ratio:9/16;width:100%;
+    background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  }
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video-overlay{
+    position:absolute;inset:0;z-index:2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:#0a0c11;text-align:center;padding:18px;
+  }
+  .video-overlay p{margin:0;font-size:13px;color:#dfe4ec;line-height:1.45}
+  .video-overlay .btn{flex:none} /* .btn has flex:1 — keep the fallback button normal-sized */
+  .big-play{
+    width:64px;height:64px;border-radius:50%;border:0;
+    background:var(--red);color:#fff;font-size:22px;cursor:pointer;
+    box-shadow:0 6px 20px rgba(254,44,85,.45);
+    transition:transform .15s;
+  }
+  .big-play:hover{transform:scale(1.07)}
+  .player-controls{display:flex;gap:8px;justify-content:center}
+  .mini-btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;transition:border-color .15s;
+  }
+  .mini-btn:hover{border-color:#3b4352}
+
+  .stats{font-size:12.5px;color:var(--muted);text-align:center}
+  .caption{
+    margin:0;font-size:13px;line-height:1.5;color:#d7dce5;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;
+  }
+  .caption.expanded{-webkit-line-clamp:unset;display:block}
+  .link-row{display:flex;gap:8px}
+  .btn{
+    flex:1;text-align:center;text-decoration:none;padding:10px 12px;border-radius:12px;
+    font-size:13.5px;font-weight:650;transition:filter .15s,border-color .15s;
+  }
+  .btn-primary{background:var(--red);color:#fff}
+  .btn-primary:hover{filter:brightness(1.12)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--panel2)}
+  .btn-ghost:hover{border-color:#3b4352}
+  .address{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+
+  .comments h3{margin:2px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+  .comments ul{list-style:none;margin:0;padding:0}
+  .cmt{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+  .cmt-head{display:flex;align-items:center;gap:8px}
+  .avatar{
+    width:22px;height:22px;border-radius:50%;flex:none;overflow:hidden;
+    background:linear-gradient(135deg,#39404e,#565f70);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;
+  }
+  .cmt-user{font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmt-likes{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .cmt-text{margin:6px 0 0;font-size:13px;line-height:1.5;color:#d7dce5;overflow-wrap:anywhere}
+
+  /* ---------- Scrollbars ---------- */
+  #list::-webkit-scrollbar,.detail-body::-webkit-scrollbar,.week::-webkit-scrollbar{width:8px;height:8px}
+  #list::-webkit-scrollbar-thumb,.detail-body::-webkit-scrollbar-thumb,.week::-webkit-scrollbar-thumb{background:#2c3340;border-radius:8px}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:899px){
+    header{padding:8px 12px;gap:8px}
+    .brand p{display:none}
+    #todayChip{display:none}
+    #listToggle{display:inline-flex}
+    #sidebar{
+      position:fixed;left:0;right:0;bottom:0;top:53px;width:auto;z-index:45;
+      border-right:0;border-top:1px solid var(--line);
+      border-radius:16px 16px 0 0;
+      transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.25,1);
+      box-shadow:0 -12px 40px rgba(0,0,0,.5);
+    }
+    body.list-open #sidebar{transform:none}
+    #sideClose{display:inline-flex;align-self:flex-end}
+    .detail-grip{
+      display:block;flex:none;width:44px;height:4px;border-radius:999px;
+      background:#3a4150;margin:8px auto 0;
+    }
+    .legend{font-size:10.5px;padding:6px 9px;top:10px;bottom:auto;left:50%;transform:translateX(-50%)}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🍜</span>
+    <div>
+      <h1>Viral Eats <span class="accent">London</span></h1>
+      <p>The most viral TikTok food spots, on a map</p>
+    </div>
+  </div>
+  <span id="todayChip"></span>
+  <button id="listToggle" class="ghost-btn" type="button">☰ Spots</button>
+</header>
+
+<main>
+  <aside id="sidebar" aria-label="Spot list">
+    <div class="side-tools">
+      <button id="sideClose" class="ghost-btn" type="button">✕ Close</button>
+      <div class="search">
+        <input id="search" type="search" placeholder="Search spots, areas, food…" aria-label="Search spots">
+      </div>
+      <div class="chip-row">
+        <button class="chip" id="chipOpen" type="button" aria-pressed="false">● Open today</button>
+        <button class="chip" id="chipHalal" type="button" aria-pressed="false">☪ Halal</button>
+      </div>
+      <div class="chip-row">
+        <button class="chip on" id="chipViral" type="button" aria-pressed="true">🔥 Viral</button>
+        <button class="chip on" id="chipChains" type="button" aria-pressed="true">⛓ Chains</button>
+        <select id="chainSel" aria-label="Choose one chain">
+          <option value="">All chains</option>
+        </select>
+      </div>
+      <div class="side-row">
+        <select id="sortSel" aria-label="Sort spots">
+          <option value="views">Most viral</option>
+          <option value="rating">Top rated</option>
+          <option value="name">A–Z</option>
+        </select>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+
+  <div id="mapwrap">
+    <div id="map" role="region" aria-label="Map of viral food spots"></div>
+    <div class="map-controls" id="mapControls">
+      <button id="spotsBtn" class="map-btn" type="button" title="Show all spots" aria-label="Show all spots">⛶</button>
+      <button id="fitBtn" class="map-btn" type="button" title="Show all of London" aria-label="Show all of London">🗺</button>
+      <button id="locateBtn" class="map-btn" type="button" title="Show my live location" aria-label="Show my live location" aria-pressed="false">⌖</button>
+    </div>
+    <div class="legend" id="legend" aria-hidden="true">
+      <div><span class="lg-pin open"></span> Open today</div>
+      <div><span class="lg-pin closed"></span> Closed today</div>
+      <div><span class="lg-price">££</span> Price level (Google)</div>
+      <div><span class="lg-dot"></span> Chain branch</div>
+    </div>
+    <div id="mapFallback" class="map-fallback hidden">The map couldn’t load — check your internet connection.<br>The spot list still works.</div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</main>
+
+<section id="detail" aria-label="Place details">
+  <div class="detail-grip" aria-hidden="true"></div>
+  <div class="detail-head">
+    <div>
+      <h2 id="dName"></h2>
+      <p id="dMeta"></p>
+    </div>
+    <button id="dClose" class="icon-btn" type="button" aria-label="Close details">✕</button>
+  </div>
+  <div class="detail-body">
+    <div class="dchips" id="dChips"></div>
+    <div class="hidden" id="dChainBox"></div>
+    <div class="status-line" id="dStatus"></div>
+    <div class="warn hidden" id="dWarn">⚠ Holiday hours may differ — worth checking before you go.</div>
+    <div class="week" id="dWeek"></div>
+    <div class="callout note-callout hidden" id="dNoteBox"><p id="dNote"></p></div>
+    <div class="callout say-callout" id="dSayBox">
+      <strong>What people say</strong>
+      <p id="dPeopleSay"></p>
+    </div>
+    <div class="video-wrap" id="dVideoBox">
+      <div class="video-frame" id="dVideo"></div>
+      <div class="player-controls">
+        <button class="mini-btn" id="ppBtn" type="button">⏸ Pause</button>
+        <button class="mini-btn" id="muteBtn" type="button">🔊 Mute</button>
+      </div>
+    </div>
+    <div class="stats" id="dStats"></div>
+    <p class="caption" id="dCaption" title="Tap to expand"></p>
+    <div class="link-row">
+      <a id="dTiktokLink" class="btn btn-primary" target="_blank" rel="noopener">▶ Watch on TikTok</a>
+      <a id="dMapsLink" class="btn btn-ghost" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+    </div>
+    <p class="address" id="dAddress"></p>
+    <div class="comments" id="dCommentsBox">
+      <h3>Top comments</h3>
+      <ul id="dComments"></ul>
+    </div>
+  </div>
+</section>
+
+<noscript><p style="padding:16px">This page needs JavaScript to show the map and videos.</p></noscript>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="places.js"></script>
+<script src="chains.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var PLACES = Array.isArray(window.PLACES) ? window.PLACES : [];
+  var CHAINS = Array.isArray(window.CHAIN_SPOTS) ? window.CHAIN_SPOTS : [];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  var state = { query: '', openOnly: false, halalOnly: false, sort: 'views', selectedId: null, userLL: null, showViral: true, showChains: true, chainSel: '' };
+  var map = null;
+  var clusterMarkers = [];   // markers drawn by the current clustering pass
+  var pinIndex = {};         // placeId -> pin element (for single-place pins)
+  var currentIframe = null;  // the open TikTok iframe, if any
+  var currentPlace = null;
+  var triedTap = false;
+
+  /* ---------- tiny helpers ---------- */
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text; // always textContent: data is untrusted
+    return n;
+  }
+
+  function fmtNum(n) {
+    if (n == null) return '—';
+    if (n >= 1e6) { var v = n / 1e6; return (v >= 10 ? Math.round(v) : +v.toFixed(1)) + 'M'; }
+    if (n >= 1e3) { var k = n / 1e3; return (k >= 100 ? Math.round(k) : +k.toFixed(1)) + 'K'; }
+    return String(n);
+  }
+
+  function fmtDate(s) {
+    if (!s) return '';
+    var p = s.split('-');
+    if (p.length !== 3) return s;
+    return (+p[2]) + ' ' + MONTHS[(+p[1]) - 1] + ' ' + p[0];
+  }
+
+  function fmtTime(min) {
+    var m = ((min % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    var ap = h >= 12 ? 'pm' : 'am';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap;
+  }
+
+  function priceSymbol(p) {
+    return (p.priceLevel >= 1 && p.priceLevel <= 4) ? new Array(p.priceLevel + 1).join('£') : '';
+  }
+
+  /* London-time "now" helpers (hours minutes count from London midnight) */
+  function londonDateKey(d) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
+    } catch (e) { return '2026-12-26'; }
+  }
+  function londonMinutes(d) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d || new Date());
+      var h = 0, m = 0;
+      parts.forEach(function (pt) {
+        if (pt.type === 'hour') h = parseInt(pt.value, 10) || 0;
+        if (pt.type === 'minute') m = parseInt(pt.value, 10) || 0;
+      });
+      return ((h % 24) * 60) + m;
+    } catch (e) {
+      var now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+  }
+
+  var TODAY_KEY = londonDateKey();
+
+  function computeStatus(p) {
+    if (!p.hours) return { open: null, label: 'Hours not listed' };
+    var day = p.hours[TODAY_KEY];
+    if (!day) return { open: null, label: 'Hours not listed' };
+    var slots = Array.isArray(day.slots) ? day.slots : [];
+    if (slots.length === 0) return { open: false, label: 'Closed today', unconfirmed: !day.confirmed };
+    var now = londonMinutes();
+    var i, s;
+    for (i = 0; i < slots.length; i++) {
+      s = slots[i];
+      if (now >= s[0] && now < s[1]) return { open: true, label: 'Open · closes ' + fmtTime(s[1]), unconfirmed: !day.confirmed };
+    }
+    for (i = 0; i < slots.length; i++) {
+      s = slots[i];
+      if (now < s[0]) return { open: false, label: 'Opens ' + fmtTime(s[0]) + ' today', unconfirmed: !day.confirmed };
+    }
+    return { open: false, label: 'Closed today', unconfirmed: !day.confirmed };
+  }
+
+  function statusClass(st) {
+    return 'status-line ' + (st.open === true ? 'is-open' : st.open === false ? 'is-closed' : 'is-unknown');
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 4000);
+  }
+
+  /* ---------- status for every place ---------- */
+  PLACES.forEach(function (p) { p._status = computeStatus(p); });
+
+  /* ---------- header date chip ---------- */
+  try {
+    $('#todayChip').textContent = new Intl.DateTimeFormat('en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London'
+    }).format(new Date());
+  } catch (e) { $('#todayChip').textContent = 'Sat 26 Dec 2026'; }
+
+  /* ---------- list ---------- */
+
+  function distMeters(lat1, lng1, lat2, lng2) {
+    var R = 6371000;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function fmtDist(m) {
+    return m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1) + ' km';
+  }
+
+  function distOf(lat, lng) {
+    return state.userLL ? distMeters(state.userLL[0], state.userLL[1], lat, lng) : null;
+  }
+
+  // strip punctuation so "nandos" finds "Nando's"
+  function norm(s) {
+    return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  var HALAL_LABEL = { yes: 'Halal', part: 'Partly halal', no: 'Not halal', check: 'Check halal' };
+
+  function visibleSpots() {
+    var q = norm(state.query);
+    var items = [];
+    if (state.showViral) {
+      PLACES.forEach(function (p) {
+        if (q && norm(p.name + ' ' + p.area + ' ' + p.kind + ' ' + (p.peopleSay || '')).indexOf(q) === -1) return;
+        if (state.openOnly && p._status.open !== true) return;
+        if (state.halalOnly && !p.halal) return;
+        items.push({ type: 'viral', p: p });
+      });
+    }
+    if (state.showChains) {
+      CHAINS.forEach(function (c) {
+        if (state.chainSel && c.chain !== state.chainSel) return;
+        if (q && norm(c.chain + ' ' + (c.branch || '') + ' ' + (c.kind || '') + ' ' + (c.address || '') + ' ' + (c.halalNote || '')).indexOf(q) === -1) return;
+        if (state.halalOnly && c.halal !== 'yes') return; // only "yes" chains pass the halal filter
+        items.push({ type: 'chain', c: c });
+      });
+    }
+    items.sort(function (a, b) {
+      if (state.userLL) {
+        var la = a.type === 'viral' ? a.p.lat : a.c.lat;
+        var na = a.type === 'viral' ? a.p.lng : a.c.lng;
+        var lb = b.type === 'viral' ? b.p.lat : b.c.lat;
+        var nb = b.type === 'viral' ? b.p.lng : b.c.lng;
+        var d = distMeters(state.userLL[0], state.userLL[1], la, na) - distMeters(state.userLL[0], state.userLL[1], lb, nb);
+        if (d) return d;
+      }
+      var av = a.type === 'viral' ? 1 : 0, bv = b.type === 'viral' ? 1 : 0;
+      if (av !== bv) return bv - av; // viral spots stay ahead of chains
+      if (a.type === 'chain') {
+        return (a.c.chain + ' ' + a.c.branch).localeCompare(b.c.chain + ' ' + b.c.branch);
+      }
+      var s = state.sort;
+      if (s === 'rating') return (b.p.rating - a.p.rating) || (b.p.reviews - a.p.reviews);
+      if (s === 'name') return a.p.name.localeCompare(b.p.name);
+      return (b.p.tiktok.views || 0) - (a.p.tiktok.views || 0);
+    });
+    return items;
+  }
+
+  function renderList() {
+    var listEl = $('#list');
+    listEl.innerHTML = '';
+    var arr = visibleSpots();
+    $('#count').textContent = arr.length + ' shown';
+
+    if (PLACES.length === 0 && CHAINS.length === 0) {
+      listEl.appendChild(el('li', 'empty', 'No data found — places.js / chains.js did not load.'));
+      return;
+    }
+    if (!arr.length) {
+      listEl.appendChild(el('li', 'empty', 'No spots match. Try clearing the search or filters.'));
+      return;
+    }
+
+    arr.forEach(function (it) {
+      var ref = it.type === 'viral' ? it.p : it.c;
+      var li = el('li', 'spot' + (state.selectedId === ref.id ? ' active' : ''));
+      li.dataset.id = ref.id;
+
+      if (it.type === 'viral') {
+        var p = it.p;
+        var top = el('div', 'spot-top');
+        var priceEl = el('span', 'spot-price', priceSymbol(p) || '—');
+        priceEl.title = p.price ? (p.price + (p.priceNote ? ' · ' + p.priceNote : '')) : 'No price on Google Maps';
+        top.appendChild(el('span', 'spot-name', p.name));
+        top.appendChild(priceEl);
+        li.appendChild(top);
+        li.appendChild(el('div', 'spot-meta', p.area + ' · ' + p.kind + ' · ★ ' + (+p.rating).toFixed(1) + ' (' + fmtNum(p.reviews) + ')'));
+        var st = p._status;
+        li.appendChild(el('div', statusClass(st), st.label + (st.unconfirmed ? ' ⚠' : '')));
+        var d = distOf(p.lat, p.lng);
+        if (d != null) li.appendChild(el('div', 'spot-dist', '📍 ' + fmtDist(d) + ' from you'));
+        li.appendChild(el('div', 'spot-viral', '▶ ' + fmtNum(p.tiktok.views) + ' views · ' + p.tiktok.creator + (p.halal ? ' · Halal' : '')));
+        li.addEventListener('click', function () { selectPlace(p.id); });
+      } else {
+        var c = it.c;
+        var top2 = el('div', 'spot-top');
+        top2.appendChild(el('span', 'spot-name', (c.emoji ? c.emoji + ' ' : '') + c.chain));
+        top2.appendChild(el('span', 'hchip ' + c.halal, HALAL_LABEL[c.halal] || 'Halal?'));
+        li.appendChild(top2);
+        li.appendChild(el('div', 'spot-meta', (c.branch || '') + (c.kind ? ' · ' + c.kind : '') + ' · chain'));
+        var d2 = distOf(c.lat, c.lng);
+        if (d2 != null) li.appendChild(el('div', 'spot-dist', '📍 ' + fmtDist(d2) + ' from you'));
+        li.addEventListener('click', function () { selectChain(c.id); });
+      }
+      listEl.appendChild(li);
+    });
+  }
+
+  /* ---------- detail panel ---------- */
+
+  function playerMsg(msg) {
+    if (!currentIframe || !currentIframe.contentWindow) return;
+    var m = { 'x-tiktok-player': true };
+    for (var k in msg) m[k] = msg[k];
+    try { currentIframe.contentWindow.postMessage(m, 'https://www.tiktok.com'); } catch (e) { /* noop */ }
+  }
+
+  function resetPlayerControls() {
+    $('#ppBtn').textContent = '⏸ Pause';
+    $('#ppBtn').dataset.state = 'playing';
+    $('#muteBtn').textContent = '🔊 Mute';
+    $('#muteBtn').dataset.state = 'unmuted';
+  }
+
+  function addOverlay(buildFn) {
+    var frame = $('#dVideo');
+    var old = frame.querySelector('.video-overlay');
+    if (old) old.remove();
+    var o = el('div', 'video-overlay');
+    buildFn(o);
+    frame.appendChild(o);
+    return o;
+  }
+
+  function showTapToPlay() {
+    var o = addOverlay(function (o) {
+      o.appendChild(el('p', null, 'Autoplay was blocked by the browser. Tap to play.'));
+      var b = el('button', 'big-play', '▶');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Play video');
+      b.addEventListener('click', function () {
+        triedTap = true;
+        playerMsg({ type: 'mute' });
+        playerMsg({ type: 'play' });
+        o.remove();
+        resetPlayerControls();
+        $('#ppBtn').textContent = '⏸ Pause';
+      });
+      o.appendChild(b);
+    });
+    return o;
+  }
+
+  function showPlayerBlocked(code) {
+    addOverlay(function (o) {
+      o.appendChild(el('p', null,
+        code === 2005
+          ? 'TikTok is getting too many requests right now, so the player will not load. Try again in a bit, or watch it on TikTok.'
+          : 'TikTok refused to play this video here. Watch it on TikTok instead.'));
+      var a = el('a', 'btn btn-primary', 'Open on TikTok ↗');
+      a.href = currentPlace ? currentPlace.tiktok.url : '#';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      o.appendChild(a);
+    });
+  }
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://www.tiktok.com') return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || d['x-tiktok-player'] !== true) return;
+    if (d.type === 'onPlayerError') {
+      var code = d.value && d.value.errorCode;
+      if (code === 3002 && !triedTap) showTapToPlay();
+      else showPlayerBlocked(code);
+    }
+  });
+
+  $('#ppBtn').addEventListener('click', function () {
+    if (!currentIframe) return;
+    var playing = this.dataset.state !== 'paused';
+    playerMsg({ type: playing ? 'pause' : 'play' });
+    this.dataset.state = playing ? 'paused' : 'playing';
+    this.textContent = playing ? '▶ Play' : '⏸ Pause';
+  });
+
+  $('#muteBtn').addEventListener('click', function () {
+    if (!currentIframe) return;
+    var muted = this.dataset.state === 'muted';
+    playerMsg({ type: muted ? 'unMute' : 'mute' });
+    this.dataset.state = muted ? 'unmuted' : 'muted';
+    this.textContent = muted ? '🔊 Mute' : '🔇 Unmute';
+  });
+
+  $('#dCaption').addEventListener('click', function () { this.classList.toggle('expanded'); });
+
+  function buildWeek(p) {
+    var box = $('#dWeek');
+    box.innerHTML = '';
+    if (!p.hours) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    Object.keys(p.hours).sort().forEach(function (key) {
+      var day = p.hours[key];
+      var slots = (day && Array.isArray(day.slots)) ? day.slots : [];
+      var kp = key.split('-');
+      var dt = new Date(+kp[0], (+kp[1]) - 1, +kp[2]);
+      var pill = el('div', 'day' + (key === TODAY_KEY ? ' today' : ''));
+      pill.appendChild(el('b', null, DAYS[dt.getDay()] + ' ' + (+kp[2]) + ' ' + MONTHS[(+kp[1]) - 1]));
+      var dot = el('span', 'wdot ' + (slots.length ? 'open' : 'shut'));
+      pill.appendChild(dot);
+      var txt = slots.length
+        ? slots.map(function (s) { return fmtTime(s[0]) + '–' + fmtTime(s[1]); }).join(', ')
+        : 'Closed';
+      pill.appendChild(document.createTextNode(txt));
+      pill.title = key + (day && day.confirmed === false ? ' (holiday hours may differ)' : '');
+      box.appendChild(pill);
+    });
+  }
+
+  function fillDetail(p) {
+    currentPlace = p;
+    triedTap = false;
+    showViralParts(true);
+    var st = p._status;
+
+    $('#dName').textContent = p.name;
+    $('#dMeta').textContent = p.area + ' · ' + p.kind + ' · ★ ' + (+p.rating).toFixed(1) + ' (' + fmtNum(p.reviews) + ' Google reviews)';
+
+    var chips = $('#dChips');
+    chips.innerHTML = '';
+    var priceChip = el('span', 'dchip', p.price ? 'Price ' + p.price : 'Price unknown');
+    if (p.priceNote) priceChip.title = p.priceNote;
+    chips.appendChild(priceChip);
+    if (p.halal) {
+      var h = el('span', 'dchip halal', 'Halal');
+      h.title = p.halal; // who claims it
+      chips.appendChild(h);
+    }
+
+    var stEl = $('#dStatus');
+    stEl.className = statusClass(st);
+    stEl.textContent = st.label;
+    $('#dWarn').classList.toggle('hidden', !st.unconfirmed);
+
+    buildWeek(p);
+
+    var noteBox = $('#dNoteBox');
+    if (p.note) { $('#dNote').textContent = p.note; noteBox.classList.remove('hidden'); }
+    else noteBox.classList.add('hidden');
+
+    $('#dPeopleSay').textContent = p.peopleSay || '';
+
+    // video: official TikTok player in an iframe, 9:16
+    var frame = $('#dVideo');
+    frame.innerHTML = '';
+    currentIframe = document.createElement('iframe');
+    currentIframe.src = p.tiktok.player + '?autoplay=1&loop=1&rel=0';
+    currentIframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    currentIframe.allowFullscreen = true;
+    currentIframe.title = 'TikTok video by ' + p.tiktok.creator + ' about ' + p.name;
+    frame.appendChild(currentIframe);
+    resetPlayerControls();
+
+    $('#dStats').textContent =
+      p.tiktok.creator + ' · posted ' + fmtDate(p.tiktok.posted) + ' · ' +
+      fmtNum(p.tiktok.views) + ' views · ' + fmtNum(p.tiktok.likes) + ' likes · ' +
+      fmtNum(p.tiktok.commentCount) + ' comments';
+
+    var cap = $('#dCaption');
+    cap.textContent = p.tiktok.caption || '';
+    cap.classList.remove('expanded');
+
+    $('#dTiktokLink').href = p.tiktok.url;
+    $('#dMapsLink').href = p.maps;
+    $('#dAddress').textContent = p.address;
+    $('#dAddress').classList.remove('hidden');
+
+    var list = $('#dComments');
+    list.innerHTML = '';
+    var comments = (p.comments || []).slice().sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); }).slice(0, 5);
+    if (!comments.length) list.appendChild(el('li', 'empty', 'No comments scraped for this video.'));
+    comments.forEach(function (c) {
+      var li = el('li', 'cmt');
+      var head = el('div', 'cmt-head');
+      var name = c.user || 'anon';
+      head.appendChild(el('span', 'avatar', Array.from(name)[0] || '?'));
+      head.appendChild(el('span', 'cmt-user', name));
+      head.appendChild(el('span', 'cmt-likes', '♥ ' + fmtNum(c.likes)));
+      li.appendChild(head);
+      li.appendChild(el('p', 'cmt-text', c.text));
+      list.appendChild(li);
+    });
+  }
+
+  /* ----- chain branches reuse the same panel; viral-only sections are hidden ----- */
+
+  var VIRAL_ONLY_IDS = ['dChips', 'dStatus', 'dWarn', 'dWeek', 'dNoteBox', 'dSayBox', 'dVideoBox', 'dStats', 'dCaption', 'dCommentsBox'];
+
+  function showViralParts(on) {
+    VIRAL_ONLY_IDS.forEach(function (id) { $('#' + id).classList.toggle('hidden', !on); });
+    $('#dTiktokLink').classList.toggle('hidden', !on);
+    $('#dChainBox').classList.toggle('hidden', on);
+  }
+
+  function fillChainDetail(c) {
+    currentPlace = null;
+    triedTap = false;
+    var frame = $('#dVideo');
+    frame.innerHTML = '';
+    currentIframe = null;
+
+    $('#dName').textContent = (c.emoji ? c.emoji + ' ' : '') + c.chain;
+    $('#dMeta').textContent = c.kind + ' · ' + c.branch + ' · famous chain';
+
+    var box = $('#dChainBox');
+    box.innerHTML = '';
+    var hrow = el('div', 'dchips');
+    hrow.appendChild(el('span', 'dchip ' + (c.halal === 'yes' ? 'halal' : c.halal === 'part' ? 'part' : ''), HALAL_LABEL[c.halal] || 'Halal?'));
+    box.appendChild(hrow);
+    if (c.halalNote) {
+      var note = el('div', 'callout say-callout');
+      note.appendChild(el('strong', null, 'Halal'));
+      note.appendChild(el('p', null, c.halalNote)); // always show the halal sentence
+      box.appendChild(note);
+    }
+    if (c.usualHours) {
+      var hrs = el('div', 'callout note-callout');
+      hrs.appendChild(el('p', null, 'Usual hours: ' + c.usualHours + '.'));
+      hrs.appendChild(el('p', null, 'These are normal hours — holiday hours were not checked.'));
+      box.appendChild(hrs);
+    }
+    var d = distOf(c.lat, c.lng);
+    if (d != null) box.appendChild(el('div', 'spot-dist', '📍 ' + fmtDist(d) + ' from you'));
+
+    $('#dAddress').textContent = c.address || '';
+    $('#dAddress').classList.toggle('hidden', !c.address);
+    $('#dMapsLink').href = c.maps;
+
+    showViralParts(false);
+  }
+
+  function selectChain(id) {
+    var c = null;
+    for (var i = 0; i < CHAINS.length; i++) if (CHAINS[i].id === id) { c = CHAINS[i]; break; }
+    if (!c) return;
+    state.selectedId = id;
+
+    Object.keys(pinIndex).forEach(function (pid) {
+      pinIndex[pid].classList.toggle('active', pid === id);
+    });
+    document.querySelectorAll('.spot').forEach(function (li) {
+      var on = li.dataset.id === id;
+      li.classList.toggle('active', on);
+      if (on) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    fillChainDetail(c);
+    document.body.classList.add('detail-open');
+    document.body.classList.remove('list-open');
+
+    if (map) {
+      var off = window.innerWidth < 900 ? [0, Math.round(window.innerHeight * 0.22)] : [0, 0];
+      map.flyTo({ center: [c.lng, c.lat], zoom: Math.max(map.getZoom(), 15.5), offset: off, duration: 900 });
+    }
+  }
+
+  function selectPlace(id, fly) {
+    var p = null;
+    for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) { p = PLACES[i]; break; }
+    if (!p) return;
+    state.selectedId = id;
+
+    Object.keys(pinIndex).forEach(function (pid) {
+      pinIndex[pid].classList.toggle('active', pid === id);
+    });
+    document.querySelectorAll('.spot').forEach(function (li) {
+      var on = li.dataset.id === id;
+      li.classList.toggle('active', on);
+      if (on) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    fillDetail(p);
+    document.body.classList.add('detail-open');
+    document.body.classList.remove('list-open');
+
+    if (map && fly !== false) {
+      var off = window.innerWidth < 900 ? [0, Math.round(window.innerHeight * 0.22)] : [0, 0];
+      map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 14.5), offset: off, duration: 900 });
+    }
+  }
+
+  function closeDetail() {
+    document.body.classList.remove('detail-open');
+    state.selectedId = null;
+    currentPlace = null;
+    Object.keys(pinIndex).forEach(function (pid) { pinIndex[pid].classList.remove('active'); });
+    document.querySelectorAll('.spot.active').forEach(function (li) { li.classList.remove('active'); });
+    var frame = $('#dVideo');
+    frame.innerHTML = '';
+    currentIframe = null;
+  }
+
+  $('#dClose').addEventListener('click', closeDetail);
+
+  /* ---------- controls ---------- */
+
+  $('#search').addEventListener('input', function () { state.query = this.value; renderList(); });
+  $('#chipOpen').addEventListener('click', function () {
+    state.openOnly = !state.openOnly;
+    this.classList.toggle('on', state.openOnly);
+    this.setAttribute('aria-pressed', String(state.openOnly));
+    renderList();
+  });
+  $('#chipHalal').addEventListener('click', function () {
+    state.halalOnly = !state.halalOnly;
+    this.classList.toggle('on', state.halalOnly);
+    this.setAttribute('aria-pressed', String(state.halalOnly));
+    renderList();
+  });
+  $('#sortSel').addEventListener('change', function () { state.sort = this.value; renderList(); });
+
+  // layer controls: viral spots, famous chains, or both
+  $('#chipViral').addEventListener('click', function () {
+    state.showViral = !state.showViral;
+    this.classList.toggle('on', state.showViral);
+    this.setAttribute('aria-pressed', String(state.showViral));
+    renderList();
+    renderPins();
+  });
+  $('#chipChains').addEventListener('click', function () {
+    state.showChains = !state.showChains;
+    this.classList.toggle('on', state.showChains);
+    this.setAttribute('aria-pressed', String(state.showChains));
+    renderList();
+    renderPins();
+  });
+  $('#chainSel').addEventListener('change', function () {
+    state.chainSel = this.value;
+    renderList();
+    renderPins();
+  });
+  (function initChainSelect() {
+    var sel = $('#chainSel');
+    var seen = {};
+    CHAINS.forEach(function (c) {
+      if (seen[c.chain]) return;
+      seen[c.chain] = true;
+      var o = document.createElement('option');
+      o.value = c.chain;
+      o.textContent = (c.emoji ? c.emoji + ' ' : '') + c.chain;
+      sel.appendChild(o);
+    });
+  })();
+
+  $('#listToggle').addEventListener('click', function () {
+    document.body.classList.toggle('list-open');
+  });
+  $('#sideClose').addEventListener('click', function () {
+    document.body.classList.remove('list-open');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('detail-open')) closeDetail();
+    else document.body.classList.remove('list-open');
+  });
+
+  /* ---------- map ---------- */
+
+  var LONDON_BOUNDS = [[-0.5104, 51.2868], [0.3347, 51.6919]];
+  var CLUSTER_PX = 40;        // group viral pins closer than this on screen
+  var CHAIN_CLUSTER_PX = 24;  // chain branches group a bit tighter
+  var CLUSTER_MAX_ZOOM = 17;  // never group above this zoom
+
+  function showLondon() {
+    if (!map) return;
+    map.fitBounds(LONDON_BOUNDS, { padding: 40, maxZoom: 12.5, duration: 800 });
+  }
+
+  function showAllSpots() {
+    if (!map) return;
+    var b = new maplibregl.LngLatBounds();
+    var any = false;
+    if (state.showViral) {
+      PLACES.forEach(function (p) { b.extend([p.lng, p.lat]); any = true; });
+    }
+    if (state.showChains) {
+      CHAINS.forEach(function (c) {
+        if (state.chainSel && c.chain !== state.chainSel) return;
+        b.extend([c.lng, c.lat]); any = true;
+      });
+    }
+    if (any) map.fitBounds(b, { padding: 70, maxZoom: 15, duration: 800 });
+  }
+
+  $('#fitBtn').addEventListener('click', showLondon);
+  $('#spotsBtn').addEventListener('click', showAllSpots);
+
+  function makePin(p) {
+    var anchor = el('div', 'pin-anchor');
+    var btn = el('button', 'pin' + (p._status.open === false ? ' closed' : ''));
+    btn.type = 'button';
+    btn.setAttribute('aria-label', p.name + ' — ' + p.area + (p.price ? ', ' + p.price : ''));
+    btn.appendChild(el('span', 'glyph', priceSymbol(p)));
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      selectPlace(p.id);
+    });
+    anchor.appendChild(btn);
+    return anchor;
+  }
+
+  function makeClusterPin(members) {
+    var anchor = el('div', 'pin-anchor');
+    var btn = el('button', 'pin cluster');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', members.length + ' spots here — tap to zoom in');
+    btn.appendChild(el('span', 'glyph', String(members.length)));
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (!map) return;
+      var lat = 0, lng = 0;
+      members.forEach(function (m) { lat += m.lat; lng += m.lng; });
+      map.flyTo({
+        center: [lng / members.length, lat / members.length],
+        zoom: Math.min(map.getZoom() + 2, 17.5),
+        duration: 700
+      });
+    });
+    anchor.appendChild(btn);
+    return anchor;
+  }
+
+  function makeChainPin(c) {
+    var anchor = el('div', 'cpin-anchor');
+    var btn = el('button', 'cpin');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', c.chain + ' — ' + c.branch + ' (chain branch)');
+    btn.appendChild(el('span', null, c.emoji || '🍴'));
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      selectChain(c.id);
+    });
+    anchor.appendChild(btn);
+    return anchor;
+  }
+
+  function makeChainClusterPin(entries) {
+    var anchor = el('div', 'cpin-anchor');
+    var btn = el('button', 'cpin');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', entries.length + ' chain branches here — tap to zoom in');
+    btn.appendChild(el('span', 'cnt', String(entries.length)));
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (!map) return;
+      var lat = 0, lng = 0;
+      entries.forEach(function (en) { lat += en.lat; lng += en.lng; });
+      map.flyTo({
+        center: [lng / entries.length, lat / entries.length],
+        zoom: Math.min(map.getZoom() + 2, 17.5),
+        duration: 700
+      });
+    });
+    anchor.appendChild(btn);
+    return anchor;
+  }
+
+  // greedy screen-space clustering; px = 0 means "don't group"
+  function clusterEntries(entries, px) {
+    var groups = [];
+    entries.forEach(function (en) {
+      var pt = map.project([en.lng, en.lat]);
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i];
+        var dx = g.x - pt.x, dy = g.y - pt.y;
+        if (dx * dx + dy * dy <= px * px) {
+          g.x = (g.x * g.entries.length + pt.x) / (g.entries.length + 1);
+          g.y = (g.y * g.entries.length + pt.y) / (g.entries.length + 1);
+          g.entries.push(en);
+          return;
+        }
+      }
+      groups.push({ x: pt.x, y: pt.y, entries: [en] });
+    });
+    return groups;
+  }
+
+  function addMarker(anchor, entries, anchorPos) {
+    var lat = 0, lng = 0;
+    entries.forEach(function (en) { lat += en.lat; lng += en.lng; });
+    var marker = new maplibregl.Marker({ element: anchor, anchor: anchorPos || 'bottom' })
+      .setLngLat([lng / entries.length, lat / entries.length])
+      .addTo(map);
+    clusterMarkers.push(marker);
+  }
+
+  function renderPins() {
+    if (!map) return;
+    clusterMarkers.forEach(function (m) { m.remove(); });
+    clusterMarkers = [];
+    pinIndex = {};
+
+    var group = map.getZoom() <= CLUSTER_MAX_ZOOM;
+
+    // viral spots: always drawn, most viral first so headline spots claim their own pin
+    var vEntries = [];
+    if (state.showViral) {
+      PLACES.slice().sort(function (a, b) { return (b.tiktok.views || 0) - (a.tiktok.views || 0); })
+        .forEach(function (p) { vEntries.push({ lat: p.lat, lng: p.lng, ref: p }); });
+    }
+    clusterEntries(vEntries, group ? CLUSTER_PX : 0).forEach(function (g) {
+      var anchor;
+      if (g.entries.length === 1) {
+        anchor = makePin(g.entries[0].ref);
+        pinIndex[g.entries[0].ref.id] = anchor;
+      } else {
+        anchor = makeClusterPin(g.entries.map(function (en) { return en.ref; }));
+      }
+      addMarker(anchor, g.entries);
+    });
+
+    // chain branches: only those inside a 20%-padded viewport box, so panning stays smooth.
+    // MapLibre's LngLatBounds has no pad() — work the padded box out by hand.
+    if (state.showChains && CHAINS.length) {
+      var bb = map.getBounds();
+      var padLng = (bb.getEast() - bb.getWest()) * 0.2;
+      var padLat = (bb.getNorth() - bb.getSouth()) * 0.2;
+      var w = bb.getWest() - padLng, e = bb.getEast() + padLng;
+      var s = bb.getSouth() - padLat, n = bb.getNorth() + padLat;
+      var cEntries = [];
+      CHAINS.forEach(function (c) {
+        if (state.chainSel && c.chain !== state.chainSel) return;
+        if (c.lng >= w && c.lng <= e && c.lat >= s && c.lat <= n) {
+          cEntries.push({ lat: c.lat, lng: c.lng, ref: c });
+        }
+      });
+      clusterEntries(cEntries, group ? CHAIN_CLUSTER_PX : 0).forEach(function (g) {
+        var anchor;
+        if (g.entries.length === 1) {
+          anchor = makeChainPin(g.entries[0].ref);
+          pinIndex[g.entries[0].ref.id] = anchor;
+        } else {
+          anchor = makeChainClusterPin(g.entries);
+        }
+        addMarker(anchor, g.entries, 'center');
+      });
+    }
+
+    if (state.selectedId && pinIndex[state.selectedId]) {
+      pinIndex[state.selectedId].classList.add('active');
+    }
+  }
+
+  function showMapFallback() {
+    $('#mapFallback').classList.remove('hidden');
+    $('#mapControls').classList.add('hidden');
+    $('#legend').classList.add('hidden');
+  }
+
+  function initMap() {
+    if (typeof maplibregl === 'undefined') {
+      showMapFallback();
+      return;
+    }
+    try {
+      map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/bright',
+        center: [-0.13, 51.5135],
+        zoom: 13,
+        attributionControl: false
+      });
+    } catch (e) {
+      map = null;
+      showMapFallback();
+      return;
+    }
+    // The style already carries the credits ("OpenFreeMap, OpenMapTiles, Data from
+    // OpenStreetMap"), so no customAttribution here — that only doubled the credit line.
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    map.on('load', renderPins);
+    map.on('moveend', renderPins);
+    map.on('resize', renderPins);
+  }
+
+  /* ---------- live location ---------- */
+
+  var watchId = null;
+  var meMarker = null;
+  var firstFix = true;
+
+  function stopWatch() {
+    if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    if (meMarker) { meMarker.remove(); meMarker = null; }
+    firstFix = true;
+    state.userLL = null;
+    renderList();
+    var b = $('#locateBtn');
+    b.classList.remove('on');
+    b.setAttribute('aria-pressed', 'false');
+    b.title = 'Show my live location';
+  }
+
+  function startWatch() {
+    if (!('geolocation' in navigator)) {
+      toast('This browser does not support location.');
+      return;
+    }
+    if (!map) {
+      toast('The map is not available right now.');
+      return;
+    }
+    var b = $('#locateBtn');
+    b.title = 'Stop live location';
+    watchId = navigator.geolocation.watchPosition(function (pos) {
+      var ll = [pos.coords.longitude, pos.coords.latitude];
+      if (!meMarker) {
+        // the wrapper is the element MapLibre moves; style only the inner dot
+        var wrap = el('div', 'me-anchor');
+        var dot = el('div', 'me-dot');
+        dot.setAttribute('aria-label', 'You are here');
+        wrap.appendChild(dot);
+        meMarker = new maplibregl.Marker({ element: wrap }).setLngLat(ll).addTo(map);
+      } else {
+        meMarker.setLngLat(ll);
+      }
+      if (firstFix) {
+        firstFix = false;
+        map.flyTo({ center: ll, zoom: Math.max(map.getZoom(), 15), duration: 1200 });
+        toast('Showing your live location.');
+      }
+      // sort the list nearest-first and show distances
+      state.userLL = [pos.coords.latitude, pos.coords.longitude];
+      renderList();
+      b.classList.add('on');
+      b.setAttribute('aria-pressed', 'true');
+    }, function (err) {
+      var msg = 'Could not get your location.';
+      if (err && err.code === 1) msg = 'Location was blocked. Allow location for this page in your browser settings.';
+      else if (err && err.code === 2) msg = 'Position unavailable — wait a moment and try again.';
+      else if (err && err.code === 3) msg = 'Location timed out. Try again.';
+      toast(msg);
+      stopWatch();
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  }
+
+  $('#locateBtn').addEventListener('click', function () {
+    if (watchId !== null) { stopWatch(); toast('Stopped live location.'); }
+    else startWatch();
+  });
+
+  /* ---------- go ---------- */
+  renderList();
+  initMap();
+})();
+</script>
+</body>
+</html>
