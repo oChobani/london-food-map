@@ -1,13 +1,26 @@
 {
- "updated": "2027-01-01T06:04:11.294Z",
+ "updated": "2027-01-01T06:35:11.511Z",
  "videos": [
+  {
+   "id": "7725546503812549921",
+   "creator": "explorewithamm",
+   "name": "explorewithamm",
+   "caption": "@crmbl Trying the VIRAL Cloud Cake at Crumbl in London! ☁️🍰 Had to see if it really is as good and as CLOUDY as it looks… and guys, it definitely did NOT disappoint! 😍 So make sure you get your bums down and give it a try!  #Crumbl #CloudCake #LondonFood #FoodReview #explorewitham",
+   "views": 42900,
+   "likes": 902,
+   "comments": 61,
+   "posted": "2026-12-31T19:06:10.000Z",
+   "url": "https://www.tiktok.com/@explorewithamm/video/7725546503812549921",
+   "halal": false,
+   "place": null
+  },
   {
    "id": "7725147050853043489",
    "creator": "danzyyreviews",
    "name": "DanzyyReviews",
    "caption": "ONLY £5😍 NEW viral Lebanese grill in south London📍😍 @Layali Lebanese grill #lebanesegrill #grilledchicken #london #halalfood #viral ",
    "views": 70800,
-   "likes": 5131,
+   "likes": 5136,
    "comments": 43,
    "posted": "2026-12-30T17:16:06.000Z",
    "url": "https://www.tiktok.com/@danzyyreviews/video/7725147050853043489",
@@ -15,16 +28,16 @@
    "place": null
   },
   {
-   "id": "7711711884625431830",
-   "creator": "foodyfella_",
-   "name": "Kieran | FoodyFella_",
-   "caption": "I tried some of Londons best hot chocolates! #chocolate #hotchocolate #cafe #fyp #viral ",
-   "views": 1700000,
-   "likes": 211200,
-   "comments": 730,
-   "posted": "2026-11-24T12:20:53.000Z",
-   "url": "https://www.tiktok.com/@foodyfella_/video/7711711884625431830",
-   "halal": false,
+   "id": "7725132142103088423",
+   "creator": "halal.withease",
+   "name": "Halalwithease",
+   "caption": "£5 Box Offer for their opening week! You get a choice between the half chicken, shawarma or wings PLUS a free drink! @Layali Lebanese grill  #lebanesegrill #london #southlondon #halal #offers ",
+   "views": 61100,
+   "likes": 3832,
+   "comments": 57,
+   "posted": "2026-12-30T17:30:00.000Z",
+   "url": "https://www.tiktok.com/@halal.withease/video/7725132142103088423",
+   "halal": true,
    "place": null
   },
   {
@@ -45,8 +58,8 @@
    "creator": "the.la.bloke",
    "name": "The LA Bloke",
    "caption": "Fire🔥 halal smash burgers and loaded fries @InAPikel in east London, IVE HAD IT SO MANY TIMES WHILE STUCK ON THE A13 lol too good😭🤣 📍1 Priory Rd, London E6 1DR  #fyp #american #london #halal ",
-   "views": 15900,
-   "likes": 1127,
+   "views": 16100,
+   "likes": 1139,
    "comments": 14,
    "posted": "2026-12-31T16:26:00.000Z",
    "url": "https://www.tiktok.com/@the.la.bloke/video/7725505217306905895",
@@ -86,19 +99,6 @@
    "place": null
   },
   {
-   "id": "7725071555323055393",
-   "creator": "londonhotspots",
-   "name": "London Hotspots",
-   "caption": "Street food market in London @foodstmarket #chiswick #streetfood #londonhotspots #cheapeats ",
-   "views": 40400,
-   "likes": 2495,
-   "comments": 10,
-   "posted": "2026-12-30T12:23:09.000Z",
-   "url": "https://www.tiktok.com/@londonhotspots/video/7725071555323055393",
-   "halal": false,
-   "place": null
-  },
-  {
    "id": "7722523088713190689",
    "creator": "danzyyreviews",
    "name": "DanzyyReviews",
@@ -110,25 +110,6 @@
    "url": "https://www.tiktok.com/@danzyyreviews/video/7722523088713190689",
    "halal": true,
    "place": null
-  },
-  {
-   "id": "7721891947220045078",
-   "creator": "frishnhamz",
-   "name": "frishta & hamza",
-   "caption": "When neither of us wanna cook at home we end up here🤣🔥 📍Konjiki - Battersea power station #couple #marriage #halal #food #london ",
-   "views": 228300,
-   "likes": 18000,
-   "comments": 46,
-   "posted": "2026-12-21T22:44:37.000Z",
-   "url": "https://www.tiktok.com/@frishnhamz/video/7721891947220045078",
-   "halal": true,
-   "place": {
-    "name": "Konjiki",
-    "address": "Electric Boulevard, London SW11 8DD",
-    "lat": 51.4818115,
-    "lng": -0.1445819,
-    "maps": "https://www.google.com/maps/search/?api=1&query=Konjiki%20Electric%20Boulevard%2C%20London%20SW11%208DD"
-   }
   },
   {
    "id": "7714103099316587798",
@@ -157,19 +138,6 @@
    "place": null
   },
   {
-   "id": "7720311561285291286",
-   "creator": "itsjimmyofficial_",
-   "name": "Jimmy (London)",
-   "caption": "@Sticky x @CZER THE ONLY SCOOPABLE DESSSERT IN LONDON. Pop-Up in Soho it’s incredible 10/10 ✨ #londonfood #cheesecake #basquecheesecake #foodreview ",
-   "views": 221700,
-   "likes": 13000,
-   "comments": 58,
-   "posted": "2026-12-17T16:31:55.000Z",
-   "url": "https://www.tiktok.com/@itsjimmyofficial_/video/7720311561285291286",
-   "halal": false,
-   "place": null
-  },
-  {
    "id": "7715413779298667798",
    "creator": "aton_of_food",
    "name": "Aton Of Food",
@@ -188,7 +156,7 @@
    "name": "The LA Bloke",
    "caption": "My top 3 London food spots 🇺🇸🫡 of course the most viral spot @BiGYS had to be on the list! There are many fire halal food spots in London, but if I were to narrow it down to 3, taking into account: price, portions, and flavor, these are my top 3 of 2026. #fyp #american #london #halal ",
    "views": 57400,
-   "likes": 5725,
+   "likes": 5726,
    "comments": 36,
    "posted": "2026-12-27T16:32:03.000Z",
    "url": "https://www.tiktok.com/@the.la.bloke/video/7724022436320136487",
@@ -209,19 +177,6 @@
    "place": null
   },
   {
-   "id": "7724829912648912167",
-   "creator": "yousif.chews",
-   "name": "Yousif 🍉",
-   "caption": "Halal khao soi in London 🍜 (just the chicken is halal, so check with them before you order) 📍 @Khao-Sō-i London, off Oxford Street chicken khao soi is £19, pandan sticky toffee pudding is £9.50 and there's service charge on top do NOT agree to share the pudding btw, get your own. trust me 😭 massive shoutout to Clayton for looking after us, great service 🫶 are you sharing your dessert or nah? #halalfoodlondon #khaosoi #thaifoodlondon #londonfood #oxfordstreet",
-   "views": 24600,
-   "likes": 2076,
-   "comments": 16,
-   "posted": "2026-12-29T20:45:28.000Z",
-   "url": "https://www.tiktok.com/@yousif.chews/video/7724829912648912167",
-   "halal": true,
-   "place": null
-  },
-  {
    "id": "7718458876806450454",
    "creator": "halal.withease",
    "name": "Halalwithease",
@@ -232,6 +187,19 @@
    "posted": "2026-12-12T16:42:38.000Z",
    "url": "https://www.tiktok.com/@halal.withease/video/7718458876806450454",
    "halal": false,
+   "place": null
+  },
+  {
+   "id": "7724829912648912167",
+   "creator": "yousif.chews",
+   "name": "Yousif 🍉",
+   "caption": "Halal khao soi in London 🍜 (just the chicken is halal, so check with them before you order) 📍 @Khao-Sō-i London, off Oxford Street chicken khao soi is £19, pandan sticky toffee pudding is £9.50 and there's service charge on top do NOT agree to share the pudding btw, get your own. trust me 😭 massive shoutout to Clayton for looking after us, great service 🫶 are you sharing your dessert or nah? #halalfoodlondon #khaosoi #thaifoodlondon #londonfood #oxfordstreet",
+   "views": 24600,
+   "likes": 2076,
+   "comments": 16,
+   "posted": "2026-12-29T20:45:28.000Z",
+   "url": "https://www.tiktok.com/@yousif.chews/video/7724829912648912167",
+   "halal": true,
    "place": null
   },
   {
@@ -253,7 +221,7 @@
    "name": "DanzyyReviews",
    "caption": "New viral & cheapest Mexican taco & birrira taco spot in Brixton, south London📍😍 @Taco boom #taco #mexicanfood #brixton #halalfood #viral ",
    "views": 38600,
-   "likes": 2695,
+   "likes": 2696,
    "comments": 39,
    "posted": "2026-12-27T17:16:27.000Z",
    "url": "https://www.tiktok.com/@danzyyreviews/video/7724033888032460071",
@@ -318,7 +286,7 @@
    "name": "nmreats",
    "caption": "London’s chic brunch spot in Belgravia 🫐🥞  #londonbrunch #londonfood #breakfast #halalfood #cafe ",
    "views": 76600,
-   "likes": 6708,
+   "likes": 6709,
    "comments": 20,
    "posted": "2026-12-19T22:04:31.000Z",
    "url": "https://www.tiktok.com/@nmreats/video/7721139436540480790",
@@ -350,7 +318,7 @@
    "name": "Ella",
    "caption": "📍 @TANGRA Restaurant  indo chinese might be my new fav cuisine… we ordered: tear and share pav £9.5 burrata bhaji £16.5 honey chilli waffle fries £9 avocado patta chaat £11 black truffle xiao bao £14 char siu hospital £12 beetroot momo £12.5 paneer £16.75 ohn no coconut tofu £14 chaimisu £9.5 #tangra #londonrestaurants #vegan #londonfood #vegetarian ",
    "views": 119200,
-   "likes": 8055,
+   "likes": 8056,
    "comments": 37,
    "posted": "2026-11-30T17:46:13.000Z",
    "url": "https://www.tiktok.com/@eatsbyellaa/video/7714022252454464801",
@@ -371,6 +339,19 @@
    "place": null
   },
   {
+   "id": "7725171822156696865",
+   "creator": "lashhlondon",
+   "name": "Lash London 🎀",
+   "caption": "This cute brunch spot is open until 12am 7 days a week 🙌🏾 📍 Walthamstow, E17 @NOUR Cafe 💘 thank you for the invite  #londonhotspots #londonfood #londonrestaurants #halalfood #thingstodoinlondon ",
+   "views": 5014,
+   "likes": 353,
+   "comments": 25,
+   "posted": "2026-12-30T18:52:13.000Z",
+   "url": "https://www.tiktok.com/@lashhlondon/video/7725171822156696865",
+   "halal": true,
+   "place": null
+  },
+  {
    "id": "7719498194333355286",
    "creator": "bibaheats",
    "name": "bibaheats",
@@ -384,15 +365,15 @@
    "place": null
   },
   {
-   "id": "7713169650888084775",
-   "creator": "where.is.jule",
-   "name": "Jule 🗺️ 🧳",
-   "caption": "London Foodie Geheimtipp! 🤫🇬🇧 Nur ein paar Schritte von der Tower Bridge entfernt findet ihr das Tower Bridge Collective, einen coolen Food Court mit leckerem Essen, richtig schönem Blick auf die Tower Bridge und dazu noch günstigen Preisen. 😍🍕 Definitiv ein Spot, den ihr euch für euren nächsten London-Trip merken solltet!  #LondonFood #LondonInsider #TowerBridge #LondonEats #LondonTips London Geheimtipp, Food Court London, günstiges Essen London, Tower Bridge, London Food Spots, London Tra",
-   "views": 77500,
-   "likes": 4050,
-   "comments": 14,
-   "posted": "2026-11-28T10:37:43.000Z",
-   "url": "https://www.tiktok.com/@where.is.jule/video/7713169650888084775",
+   "id": "7714764745038990614",
+   "creator": "nmreats",
+   "name": "nmreats",
+   "caption": "London’s newest cafe has opened @THE UNCOMMON in Knightsbridge! The yummiest matcha’s, tiramisu danish and more!  #londoncafe #newopening #londonhotspots #matcha #cafe ",
+   "views": 74600,
+   "likes": 6107,
+   "comments": 16,
+   "posted": "2026-12-02T17:47:30.000Z",
+   "url": "https://www.tiktok.com/@nmreats/video/7714764745038990614",
    "halal": false,
    "place": null
   },
@@ -402,12 +383,31 @@
    "name": "eiman",
    "caption": "Karaoke nights with the girlies >>  @mitsu.london  #fyp #foodtok #london #christmas #halal ",
    "views": 54300,
-   "likes": 5466,
+   "likes": 5468,
    "comments": 18,
    "posted": "2026-12-06T19:39:34.000Z",
    "url": "https://www.tiktok.com/@eimvn/video/7716277975284518177",
    "halal": true,
    "place": null
+  },
+  {
+   "id": "7722587953414851873",
+   "creator": "hsandco",
+   "name": "HS&Co",
+   "caption": "We will be OPEN on Christmas day for our special festive Halal carvery! One course for £32.95, two courses for £36.95 or three for £40.95! Bookings online only & highly recommended as limited space available now! 📍405 High St, London, E15 4QZ 📞020 8555 3322  #londonfood #halalfoodlondon #londonhalalfood #londonfoodie #londonfoodspots ",
+   "views": 16300,
+   "likes": 443,
+   "comments": 6,
+   "posted": "2026-12-23T19:45:30.000Z",
+   "url": "https://www.tiktok.com/@hsandco/video/7722587953414851873",
+   "halal": true,
+   "place": {
+    "name": "HS & Co",
+    "address": "405 High Street, London E15 4QZ",
+    "lat": 51.5396144,
+    "lng": 0.0001698,
+    "maps": "https://www.google.com/maps/search/?api=1&query=HS%20%26%20Co%20405%20High%20Street%2C%20London%20E15%204QZ"
+   }
   }
  ]
 }
